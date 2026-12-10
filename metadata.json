@@ -1,0 +1,6 @@
+{
+  "name": "BARÇA UCL MANAGER 27",
+  "description": "Manage FC Barcelona to UEFA Champions League glory with MADFUT-style shield cards, live 4-3-3 chemistry, skill-based academy & Legend milestones, transfer market, 2D tactical matchday simulation, and interactive penalty shootouts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
