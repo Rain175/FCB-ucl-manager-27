@@ -12,23 +12,6 @@ import {
   CalendarDays,
 } from 'lucide-react';
 import { MATCHDAY_BOOSTS } from '../data/players';
-import {
-  CalendarFixture,
-  ClubTeam,
-  CommentaryItem,
-  CompetitionType,
-  KeyHighlightChoice,
-  KeyHighlightEvent,
-  KnockoutTie,
-  MatchPhase,
-  Mentality,
-  PenaltyDirection,
-  PenaltyKickRecord,
-  PlayerCard,
-  PlayerProgression,
-  ShoutType,
-  SquadMetrics,
-} from '../types/game';
 import { formatDisplayDate } from '../utils/calendar';
 import {
   computeBarcaAttackDefenseModifiers,
@@ -41,58 +24,24 @@ import {
 } from '../utils/matchEngine';
 import { BarcaCrest } from './BarcaCrest';
 
-interface MatchdaySimulatorProps {
-  currentDate: string;
-  nextCalendarFixture: CalendarFixture | null;
-  activeTie: KnockoutTie | null;
-  startingXI: PlayerCard[];
-  benchPlayers: PlayerCard[];
-  progression: Record<string, PlayerProgression>;
-  metrics: SquadMetrics;
-  mentality: Mentality;
-  activeBoostIds: string[];
-  morale: number;
-  onMatchFinished: (result: {
-    fixtureId: string;
-    competition: CompetitionType;
-    mode: 'league' | 'knockout' | 'domestic';
-    matchday?: number;
-    tieId?: string;
-    legNumber?: 1 | 2;
-    barcaGoals: number;
-    opponentGoals: number;
-    possession: number;
-    decidedByPenalties: boolean;
-    penaltySummary?: string;
-    barcaWonTie?: boolean;
-    playedPlayerIds: string[];
-    finalStaminaMap: Record<string, number>;
-  }) => void;
-  onAdvanceToNextMatch: () => void;
-  onPlayWhistle: () => void;
-  onPlayGoal: () => void;
-  onPlayPenalty: (scored: boolean) => void;
-  onGoToBracket: () => void;
-}
-
-const SHOUT_CONFIG: Array<{ id: ShoutType; label: string; detail: string }> = [
+const SHOUT_CONFIG = [
   { id: 'encourage', label: 'Encourage', detail: 'Calms nerves · +1.2 ATT/DEF' },
   { id: 'demand-more', label: 'Demand More', detail: 'Lifts tempo · +2.0 ATT / +1.0 DEF' },
   { id: 'all-out-attack', label: 'All-Out Attack', detail: 'High risk · +4.5 ATT / -2.8 DEF' },
 ];
 
-const DIRECTIONS: Array<{ id: PenaltyDirection; label: string }> = [
+const DIRECTIONS = [
   { id: 'left', label: 'Left' },
   { id: 'center', label: 'Center' },
   { id: 'right', label: 'Right' },
 ];
 
-function buildHighlightSchedule(): number[] {
-  const jitter = (base: number) => base + Math.floor(Math.random() * 5) - 2;
+function buildHighlightSchedule() {
+  const jitter = (base) => base + Math.floor(Math.random() * 5) - 2;
   return [jitter(18), jitter(40), jitter(65), jitter(82)];
 }
 
-export const MatchdaySimulator: React.FC<MatchdaySimulatorProps> = ({
+export const MatchdaySimulator = ({
   currentDate,
   nextCalendarFixture,
   activeTie,
@@ -123,12 +72,12 @@ export const MatchdaySimulator: React.FC<MatchdaySimulatorProps> = ({
   const isDomesticCup =
     fixture?.competition === 'COPA_DEL_REY' || fixture?.competition === 'SUPERCOPA';
 
-  const legNumber: 1 | 2 = fixture?.uclLegNumber ?? 1;
+  const legNumber = fixture?.uclLegNumber ?? 1;
   const isFinal =
     (isUclKnockout && activeTie?.round === 'FINAL') ||
     fixture?.roundLabel.toLowerCase().includes('final') === true;
 
-  const opponent: ClubTeam = useMemo(() => {
+  const opponent = useMemo(() => {
     if (!fixture) {
       return {
         id: 'realmadrid',
@@ -162,23 +111,23 @@ export const MatchdaySimulator: React.FC<MatchdaySimulatorProps> = ({
   const isBarcaHome = fixture?.isHome ?? true;
 
   // Match-local lineup, stamina & played tracking
-  const [lineup, setLineup] = useState<PlayerCard[]>(startingXI);
-  const [availableBench, setAvailableBench] = useState<PlayerCard[]>(benchPlayers);
-  const [playedIds, setPlayedIds] = useState<string[]>(() => startingXI.map((p) => p.id));
-  const [staminaMap, setStaminaMap] = useState<Record<string, number>>(() => {
-    const map: Record<string, number> = {};
+  const [lineup, setLineup] = useState(startingXI);
+  const [availableBench, setAvailableBench] = useState(benchPlayers);
+  const [playedIds, setPlayedIds] = useState(() => startingXI.map((p) => p.id));
+  const [staminaMap, setStaminaMap] = useState(() => {
+    const map = {};
     startingXI.forEach((p) => {
       map[p.id] = Math.max(35, Math.round(progression[p.id]?.fitness ?? 95));
     });
     return map;
   });
   const [subsUsed, setSubsUsed] = useState(0);
-  const [selectedPitchSubIdx, setSelectedPitchSubIdx] = useState<number | null>(null);
+  const [selectedPitchSubIdx, setSelectedPitchSubIdx] = useState(null);
 
   // Live Clock & Match State
-  const [phase, setPhase] = useState<MatchPhase>('PRE_MATCH');
+  const [phase, setPhase] = useState('PRE_MATCH');
   const [minute, setMinute] = useState(0);
-  const [speed, setSpeed] = useState<1 | 2 | 4>(1);
+  const [speed, setSpeed] = useState(1);
   const [paused, setPaused] = useState(false);
 
   const [barcaGoals, setBarcaGoals] = useState(0);
@@ -190,30 +139,30 @@ export const MatchdaySimulator: React.FC<MatchdaySimulatorProps> = ({
   const [oppXg, setOppXg] = useState(0);
 
   // Interactive Key Highlights
-  const [highlightSchedule, setHighlightSchedule] = useState<number[]>(() => buildHighlightSchedule());
-  const triggeredHighlightsRef = useRef<Set<number>>(new Set());
-  const [activeHighlight, setActiveHighlight] = useState<KeyHighlightEvent | null>(null);
+  const [highlightSchedule, setHighlightSchedule] = useState(() => buildHighlightSchedule());
+  const triggeredHighlightsRef = useRef(new Set());
+  const [activeHighlight, setActiveHighlight] = useState(null);
 
   // 2D Radar coordinates
-  const [ballPos, setBallPos] = useState<{ x: number; y: number }>({ x: 50, y: 50 });
-  const [ballZone, setBallZone] = useState<'def' | 'mid' | 'att'>('mid');
+  const [ballPos, setBallPos] = useState({ x: 50, y: 50 });
+  const [ballZone, setBallZone] = useState('mid');
 
   // Shouts
-  const [activeShout, setActiveShout] = useState<ShoutType | null>(null);
+  const [activeShout, setActiveShout] = useState(null);
   const [shoutDurationLeft, setShoutDurationLeft] = useState(0);
   const [shoutCooldown, setShoutCooldown] = useState(0);
 
   // Commentary
-  const [commentary, setCommentary] = useState<CommentaryItem[]>([]);
+  const [commentary, setCommentary] = useState([]);
 
   // Interactive Penalty Shootout State
-  const [penTurn, setPenTurn] = useState<'barca' | 'opponent'>('barca');
+  const [penTurn, setPenTurn] = useState('barca');
   const [penRound, setPenRound] = useState(1);
-  const [penRecords, setPenRecords] = useState<PenaltyKickRecord[]>([]);
-  const [penLastOutcome, setPenLastOutcome] = useState<string>(
+  const [penRecords, setPenRecords] = useState([]);
+  const [penLastOutcome, setPenLastOutcome] = useState(
     'Choose corner for Barcelona’s first kick!'
   );
-  const [penFinishedWinner, setPenFinishedWinner] = useState<'barca' | 'opponent' | null>(null);
+  const [penFinishedWinner, setPenFinishedWinner] = useState(null);
 
   const resultSubmittedRef = useRef(false);
   const fixtureKey = fixture?.id ?? 'none';
@@ -223,7 +172,7 @@ export const MatchdaySimulator: React.FC<MatchdaySimulatorProps> = ({
     setLineup(startingXI);
     setAvailableBench(benchPlayers);
     setPlayedIds(startingXI.map((p) => p.id));
-    const map: Record<string, number> = {};
+    const map = {};
     startingXI.forEach((p) => {
       map[p.id] = Math.max(35, Math.round(progression[p.id]?.fitness ?? 95));
     });
@@ -290,13 +239,7 @@ export const MatchdaySimulator: React.FC<MatchdaySimulatorProps> = ({
 
   const maxSubsAllowed = phase === 'EXTRA_TIME' ? 6 : 5;
 
-  const addLog = (
-    min: number,
-    type: CommentaryItem['type'],
-    text: string,
-    team?: 'barca' | 'opponent',
-    isExtraTime = false
-  ) => {
+  const addLog = (min, type, text, team, isExtraTime = false) => {
     setCommentary((prev) => [
       {
         id: `${min}-${Math.random().toString(36).slice(2, 7)}`,
@@ -353,8 +296,8 @@ export const MatchdaySimulator: React.FC<MatchdaySimulatorProps> = ({
     );
 
     let decidedByPenalties = false;
-    let penaltySummary: string | undefined;
-    let barcaWonTie: boolean | undefined;
+    let penaltySummary;
+    let barcaWonTie;
 
     const needsTieBreaker = isDomesticCup || (isUclKnockout && (isFinal || legNumber === 2));
 
@@ -385,7 +328,7 @@ export const MatchdaySimulator: React.FC<MatchdaySimulatorProps> = ({
     }
 
     const drainBase = mentality === 'gegenpress' ? 28 : mentality === 'park-the-bus' ? 20 : 24;
-    const simStaminaMap: Record<string, number> = {};
+    const simStaminaMap = {};
     startingXI.forEach((p) => {
       const startFit = progression[p.id]?.fitness ?? 95;
       simStaminaMap[p.id] = Math.max(28, Math.round(startFit - drainBase));
@@ -423,7 +366,7 @@ export const MatchdaySimulator: React.FC<MatchdaySimulatorProps> = ({
     addLog(46, 'info', 'Second half underway! 45 decisive minutes remain.');
   };
 
-  const handleTriggerShout = (shoutId: ShoutType) => {
+  const handleTriggerShout = (shoutId) => {
     if (
       shoutCooldown > 0 ||
       activeHighlight !== null ||
@@ -444,7 +387,7 @@ export const MatchdaySimulator: React.FC<MatchdaySimulatorProps> = ({
     );
   };
 
-  const handleMakeSubstitution = (benchPlayer: PlayerCard) => {
+  const handleMakeSubstitution = (benchPlayer) => {
     if (selectedPitchSubIdx === null) return;
     if (subsUsed >= maxSubsAllowed) return;
 
@@ -473,7 +416,7 @@ export const MatchdaySimulator: React.FC<MatchdaySimulatorProps> = ({
     );
   };
 
-  const handleResolveHighlight = (choice: KeyHighlightChoice) => {
+  const handleResolveHighlight = (choice) => {
     if (!activeHighlight) return;
     const isSuccess = Math.random() * 100 < choice.successChance;
     const isET = activeHighlight.minute > 90;
@@ -614,7 +557,7 @@ export const MatchdaySimulator: React.FC<MatchdaySimulatorProps> = ({
         if (highlightSchedule.includes(nextMin) && !triggeredHighlightsRef.current.has(nextMin)) {
           triggeredHighlightsRef.current.add(nextMin);
           const attackBias = mods.attMod >= opponent.def ? 0.65 : 0.48;
-          const side: 'attack' | 'defense' = Math.random() < attackBias ? 'attack' : 'defense';
+          const side = Math.random() < attackBias ? 'attack' : 'defense';
           const hl = generateKeyHighlight(nextMin, side, lineup, opponent, progression);
           setActiveHighlight(hl);
           setBallPos(side === 'attack' ? { x: 82, y: 48 } : { x: 18, y: 48 });
@@ -714,9 +657,10 @@ export const MatchdaySimulator: React.FC<MatchdaySimulatorProps> = ({
           onPlayWhistle();
           const needsTieBreaker =
             isDomesticCup || (isUclKnockout && (isFinal || legNumber === 2));
-          const isLevelAfter90 = isUclKnockout && !isFinal
-            ? priorBarcaGoals + barcaGoals === priorOppGoals + oppGoals
-            : barcaGoals === oppGoals;
+          const isLevelAfter90 =
+            isUclKnockout && !isFinal
+              ? priorBarcaGoals + barcaGoals === priorOppGoals + oppGoals
+              : barcaGoals === oppGoals;
 
           if (needsTieBreaker && isLevelAfter90) {
             setPhase('EXTRA_TIME');
@@ -789,10 +733,10 @@ export const MatchdaySimulator: React.FC<MatchdaySimulatorProps> = ({
   ]);
 
   // Interactive Penalty Shootout Handler
-  const handlePenaltyChoice = (userDirection: PenaltyDirection) => {
+  const handlePenaltyChoice = (userDirection) => {
     if (penFinishedWinner) return;
 
-    const dirs: PenaltyDirection[] = ['left', 'center', 'right'];
+    const dirs = ['left', 'center', 'right'];
     const aiDir = dirs[Math.floor(Math.random() * 3)];
 
     let scored = false;
@@ -814,7 +758,7 @@ export const MatchdaySimulator: React.FC<MatchdaySimulatorProps> = ({
 
     onPlayPenalty(penTurn === 'barca' ? scored : !scored);
 
-    const nextRecords: PenaltyKickRecord[] = [
+    const nextRecords = [
       ...penRecords,
       {
         round: penRound,
@@ -876,7 +820,7 @@ export const MatchdaySimulator: React.FC<MatchdaySimulatorProps> = ({
     const oppPenScore = penRecords.filter((r) => r.team === 'opponent' && r.scored).length;
     const decidedByPenalties = penFinishedWinner !== null;
 
-    let barcaWonTie: boolean | undefined;
+    let barcaWonTie;
     if (isDomesticCup || (isUclKnockout && (isFinal || legNumber === 2))) {
       if (decidedByPenalties) {
         barcaWonTie = penFinishedWinner === 'barca';
@@ -1117,7 +1061,7 @@ export const MatchdaySimulator: React.FC<MatchdaySimulatorProps> = ({
                   </button>
 
                   <div className="flex items-center gap-1 bg-[#0F172A] p-1 rounded-lg border border-white/10">
-                    {([1, 2, 4] as const).map((spd) => (
+                    {[1, 2, 4].map((spd) => (
                       <button
                         key={spd}
                         type="button"

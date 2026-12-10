@@ -1,18 +1,9 @@
 import React, { useState } from 'react';
 import { Mic, Trophy, RotateCcw } from 'lucide-react';
-import { PressOption, PressScenario } from '../types/game';
 import { BarcaCrest } from './BarcaCrest';
 
-interface PressConferenceModalProps {
-  scenario: PressScenario;
-  onSelectOption: (option: PressOption) => void;
-}
-
-export const PressConferenceModal: React.FC<PressConferenceModalProps> = ({
-  scenario,
-  onSelectOption,
-}) => {
-  const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
+export const PressConferenceModal = ({ scenario, onSelectOption }) => {
+  const [selectedIdx, setSelectedIdx] = useState(null);
   const chosen = selectedIdx !== null ? scenario.options[selectedIdx] : null;
 
   return (
@@ -87,18 +78,7 @@ export const PressConferenceModal: React.FC<PressConferenceModalProps> = ({
   );
 };
 
-interface CampaignOutcomeBannerProps {
-  status: 'CHAMPION' | 'ELIMINATED';
-  wins: number;
-  draws: number;
-  losses: number;
-  goalsScored: number;
-  goalsConceded: number;
-  onResetCareer: () => void;
-  onDismiss: () => void;
-}
-
-export const CampaignOutcomeBanner: React.FC<CampaignOutcomeBannerProps> = ({
+export const CampaignOutcomeBanner = ({
   status,
   wins,
   draws,

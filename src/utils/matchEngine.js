@@ -1,23 +1,8 @@
 import { UCL_CLUBS } from '../data/players';
-import {
-  ClubTeam,
-  KeyHighlightEvent,
-  KnockoutRound,
-  KnockoutTie,
-  LeagueScheduleMatch,
-  LeagueStandingRow,
-  MatchdayBoost,
-  Mentality,
-  PlayerCard,
-  PlayerProgression,
-} from '../types/game';
 
-export function createInitialLeaguePhase(): {
-  standings: LeagueStandingRow[];
-  schedule: LeagueScheduleMatch[];
-} {
+export function createInitialLeaguePhase() {
   const allIds = Object.keys(UCL_CLUBS);
-  const standings: LeagueStandingRow[] = allIds.map((clubId) => ({
+  const standings = allIds.map((clubId) => ({
     clubId,
     played: 0,
     won: 0,
@@ -31,7 +16,7 @@ export function createInitialLeaguePhase(): {
   const rivals = allIds.filter((id) => id !== 'barca').sort(() => Math.random() - 0.5);
   // Pick 8 balanced opponents across tiers
   const selected8 = rivals.slice(0, 8);
-  const schedule: LeagueScheduleMatch[] = selected8.map((opponentId, idx) => ({
+  const schedule = selected8.map((opponentId, idx) => ({
     matchday: idx + 1,
     opponentId,
     isHome: idx % 2 === 0,
@@ -43,7 +28,7 @@ export function createInitialLeaguePhase(): {
   return { standings, schedule };
 }
 
-export function sortLeagueStandings(rows: LeagueStandingRow[]): LeagueStandingRow[] {
+export function sortLeagueStandings(rows) {
   return [...rows].sort((a, b) => {
     if (b.points !== a.points) return b.points - a.points;
     const gdA = a.gf - a.ga;
@@ -56,13 +41,7 @@ export function sortLeagueStandings(rows: LeagueStandingRow[]): LeagueStandingRo
   });
 }
 
-export function applyMatchToStandings(
-  standings: LeagueStandingRow[],
-  homeId: string,
-  awayId: string,
-  homeGoals: number,
-  awayGoals: number
-): LeagueStandingRow[] {
+export function applyMatchToStandings(standings, homeId, awayId, homeGoals, awayGoals) {
   return standings.map((row) => {
     if (row.clubId === homeId) {
       const won = homeGoals > awayGoals ? 1 : 0;
@@ -99,13 +78,13 @@ export function applyMatchToStandings(
 }
 
 export function simulateLeagueMatchdayAI(
-  standings: LeagueStandingRow[],
-  barcaId: string,
-  barcaOppId: string,
-  barcaIsHome: boolean,
-  barcaGoals: number,
-  oppGoals: number
-): LeagueStandingRow[] {
+  standings,
+  barcaId,
+  barcaOppId,
+  barcaIsHome,
+  barcaGoals,
+  oppGoals
+) {
   let next = applyMatchToStandings(
     standings,
     barcaIsHome ? barcaId : barcaOppId,
@@ -133,14 +112,12 @@ export function simulateLeagueMatchdayAI(
   return sortLeagueStandings(next);
 }
 
-export function createKnockoutBracketFromStandings(
-  standings: LeagueStandingRow[]
-): KnockoutTie[] {
+export function createKnockoutBracketFromStandings(standings) {
   const sorted = sortLeagueStandings(standings);
   const top16 = sorted.slice(0, 16).map((r) => r.clubId);
 
   // Seeded pairings: 1 vs 16, 8 vs 9, 4 vs 13, 5 vs 12, 2 vs 15, 7 vs 10, 3 vs 14, 6 vs 11
-  const pairIndices: Array<[number, number]> = [
+  const pairIndices = [
     [0, 15],
     [7, 8],
     [3, 12],
@@ -175,13 +152,13 @@ export function createKnockoutBracketFromStandings(
   });
 }
 
-export function createInitialBracket(): KnockoutTie[] {
+export function createInitialBracket() {
   const rivals = Object.keys(UCL_CLUBS)
     .filter((id) => id !== 'barca')
     .sort(() => Math.random() - 0.5)
     .slice(0, 15);
   const all16 = ['barca', ...rivals];
-  const ties: KnockoutTie[] = [];
+  const ties = [];
   for (let i = 0; i < 16; i += 2) {
     ties.push({
       id: `R16-${i / 2 + 1}`,
@@ -201,7 +178,7 @@ export function createInitialBracket(): KnockoutTie[] {
   return ties;
 }
 
-export function getRoundLabel(round: KnockoutRound): string {
+export function getRoundLabel(round) {
   switch (round) {
     case 'R16':
       return 'Round of 16';
@@ -211,10 +188,12 @@ export function getRoundLabel(round: KnockoutRound): string {
       return 'Semi-Finals';
     case 'FINAL':
       return 'UCL Final';
+    default:
+      return 'Round of 16';
   }
 }
 
-export function getTieAggregate(tie: KnockoutTie): { homeAgg: number; awayAgg: number } {
+export function getTieAggregate(tie) {
   if (tie.round === 'FINAL') {
     return {
       homeAgg: tie.leg1HomeGoals,
@@ -227,11 +206,7 @@ export function getTieAggregate(tie: KnockoutTie): { homeAgg: number; awayAgg: n
   };
 }
 
-export function simulateSingleLegGoals(
-  attackStrength: number,
-  defenseStrength: number,
-  isHome: boolean
-): number {
+export function simulateSingleLegGoals(attackStrength, defenseStrength, isHome) {
   const diff = (attackStrength - defenseStrength) * 0.036 + (isHome ? 0.25 : 0);
   const expected = Math.max(0.42, Math.min(3.2, 1.32 + diff));
   let goals = 0;
@@ -243,11 +218,7 @@ export function simulateSingleLegGoals(
   return goals;
 }
 
-export function simulateAITiesForLeg(
-  ties: KnockoutTie[],
-  round: KnockoutRound,
-  legNumber: 1 | 2
-): KnockoutTie[] {
+export function simulateAITiesForLeg(ties, round, legNumber) {
   return ties.map((tie) => {
     if (tie.round !== round) return tie;
     if (tie.homeTeamId === 'barca' || tie.awayTeamId === 'barca') return tie;
@@ -261,7 +232,7 @@ export function simulateAITiesForLeg(
       const aGoals = simulateSingleLegGoals(away.att, home.def, false);
       let winnerId = hGoals > aGoals ? home.id : away.id;
       let decidedByPenalties = false;
-      let penaltySummary: string | undefined;
+      let penaltySummary;
 
       if (hGoals === aGoals) {
         decidedByPenalties = true;
@@ -302,7 +273,7 @@ export function simulateAITiesForLeg(
 
       let winnerId = totalHome > totalAway ? home.id : away.id;
       let decidedByPenalties = false;
-      let penaltySummary: string | undefined;
+      let penaltySummary;
 
       if (totalHome === totalAway) {
         decidedByPenalties = true;
@@ -328,10 +299,7 @@ export function simulateAITiesForLeg(
   });
 }
 
-export function advanceRoundIfReady(
-  ties: KnockoutTie[],
-  currentRound: KnockoutRound
-): { nextRound: KnockoutRound; updatedTies: KnockoutTie[]; nextBarcaTieId: string | null } {
+export function advanceRoundIfReady(ties, currentRound) {
   const roundTies = ties.filter((t) => t.round === currentRound);
   const allComplete = roundTies.every((t) => t.winnerId !== null);
 
@@ -346,14 +314,14 @@ export function advanceRoundIfReady(
     };
   }
 
-  const winners = roundTies.map((t) => t.winnerId!).filter(Boolean);
-  const nextRoundMap: Record<Exclude<KnockoutRound, 'FINAL'>, KnockoutRound> = {
+  const winners = roundTies.map((t) => t.winnerId).filter(Boolean);
+  const nextRoundMap = {
     R16: 'QF',
     QF: 'SF',
     SF: 'FINAL',
   };
   const nextRound = nextRoundMap[currentRound];
-  const newTies: KnockoutTie[] = [];
+  const newTies = [];
 
   for (let i = 0; i < winners.length; i += 2) {
     const teamA = winners[i];
@@ -388,13 +356,13 @@ export function advanceRoundIfReady(
 }
 
 export function computeBarcaAttackDefenseModifiers(
-  teamOvr: number,
-  chemistry: number,
-  mentality: Mentality,
-  boosts: MatchdayBoost[],
-  morale: number,
-  avgStamina: number,
-  activeShout: string | null,
+  teamOvr,
+  chemistry,
+  mentality,
+  boosts,
+  morale,
+  avgStamina,
+  activeShout,
   fcIqBonusTotal = 0
 ) {
   const chemBonus = (chemistry - 22) * 0.25;
@@ -445,13 +413,7 @@ export function computeBarcaAttackDefenseModifiers(
   return { attMod, defMod, possessionBias: Math.max(32, Math.min(72, possessionBias)) };
 }
 
-export function generateKeyHighlight(
-  minute: number,
-  side: 'attack' | 'defense',
-  lineup: PlayerCard[],
-  opponent: ClubTeam,
-  progressionMap: Record<string, PlayerProgression>
-): KeyHighlightEvent {
+export function generateKeyHighlight(minute, side, lineup, opponent, progressionMap) {
   if (side === 'attack') {
     const actor = pickRandomAttacker(lineup);
     const partner = pickRandomAssister(lineup, actor.id);
@@ -540,10 +502,10 @@ export function generateKeyHighlight(
   };
 }
 
-export function pickRandomAttacker(xi: PlayerCard[]): PlayerCard {
+export function pickRandomAttacker(xi) {
   const attackers = xi.filter((p) => ['ST', 'LW', 'RW', 'CAM', 'CM'].includes(p.position));
   if (attackers.length === 0) return xi[9] || xi[0];
-  const weighted: PlayerCard[] = [];
+  const weighted = [];
   for (const p of attackers) {
     const w = ['ST', 'LW', 'RW'].includes(p.position) ? 4 : p.position === 'CAM' ? 3 : 1;
     for (let i = 0; i < w; i++) weighted.push(p);
@@ -551,18 +513,18 @@ export function pickRandomAttacker(xi: PlayerCard[]): PlayerCard {
   return weighted[Math.floor(Math.random() * weighted.length)];
 }
 
-export function pickRandomAssister(xi: PlayerCard[], scorerId: string): PlayerCard {
+export function pickRandomAssister(xi, scorerId) {
   const candidates = xi.filter((p) => p.id !== scorerId && p.position !== 'GK');
   const creative = candidates.filter((p) => ['CM', 'CAM', 'CDM', 'LW', 'RW', 'LB', 'RB'].includes(p.position));
   const pool = creative.length > 0 ? creative : candidates;
   return pool[Math.floor(Math.random() * pool.length)] || xi[6];
 }
 
-export function pickRandomDefender(xi: PlayerCard[]): PlayerCard {
+export function pickRandomDefender(xi) {
   const defs = xi.filter((p) => ['CB', 'LB', 'RB', 'CDM'].includes(p.position));
   return defs[Math.floor(Math.random() * defs.length)] || xi[2];
 }
 
-export function pickOpponentStar(opponent: ClubTeam): string {
+export function pickOpponentStar(opponent) {
   return opponent.starPlayers[Math.floor(Math.random() * opponent.starPlayers.length)];
 }

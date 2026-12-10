@@ -1,7 +1,5 @@
-import { ClubTeam, MatchdayBoost, PlayerCard, PressScenario } from '../types/game';
-
 // Official EA SPORTS FC 27 base OVR & attribute calibrations
-export const INITIAL_BARCA_SQUAD: PlayerCard[] = [
+export const INITIAL_BARCA_SQUAD = [
   {
     id: 'barca-joan-garcia',
     name: 'Joan García',
@@ -325,7 +323,7 @@ export const INITIAL_BARCA_SQUAD: PlayerCard[] = [
   },
 ];
 
-export const INITIAL_STARTING_XI_IDS: string[] = [
+export const INITIAL_STARTING_XI_IDS = [
   'barca-joan-garcia',
   'barca-balde',
   'barca-cubarsi',
@@ -339,7 +337,7 @@ export const INITIAL_STARTING_XI_IDS: string[] = [
   'barca-yamal',
 ];
 
-export const LA_MASIA_PACK_POOL: PlayerCard[] = [
+export const LA_MASIA_PACK_POOL = [
   {
     id: 'masia-toni',
     name: 'Toni Fernández',
@@ -438,7 +436,7 @@ export const LA_MASIA_PACK_POOL: PlayerCard[] = [
   },
 ];
 
-export const BARCA_LEGENDS_POOL: PlayerCard[] = [
+export const BARCA_LEGENDS_POOL = [
   {
     id: 'legend-messi',
     name: 'Lionel Messi',
@@ -570,7 +568,7 @@ export const BARCA_LEGENDS_POOL: PlayerCard[] = [
 ];
 
 // EA FC 27 calibrated transfer market targets
-export const TRANSFER_MARKET_POOL: PlayerCard[] = [
+export const TRANSFER_MARKET_POOL = [
   {
     id: 'tm-nico-williams',
     name: 'Nico Williams',
@@ -829,7 +827,7 @@ export const TRANSFER_MARKET_POOL: PlayerCard[] = [
   },
 ];
 
-export const MATCHDAY_BOOSTS: MatchdayBoost[] = [
+export const MATCHDAY_BOOSTS = [
   {
     id: 'boost-camp-nou',
     name: 'Camp Nou Roar',
@@ -867,7 +865,7 @@ export const MATCHDAY_BOOSTS: MatchdayBoost[] = [
   },
 ];
 
-export const UCL_CLUBS: Record<string, ClubTeam> = {
+export const UCL_CLUBS = {
   barca: {
     id: 'barca',
     name: 'FC Barcelona',
@@ -1131,12 +1129,12 @@ export const UCL_CLUBS: Record<string, ClubTeam> = {
 };
 
 export function getPressScenario(
-  wonMatch: boolean,
-  drewMatch: boolean,
-  opponentName: string,
-  advancedRound: boolean,
-  isFinal: boolean
-): PressScenario {
+  wonMatch,
+  drewMatch,
+  opponentName,
+  advancedRound,
+  isFinal
+) {
   if (isFinal && wonMatch) {
     return {
       reporter: 'Elena Vance · Catalunya Sport',

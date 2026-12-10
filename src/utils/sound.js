@@ -1,11 +1,11 @@
 // Gentle Web Audio API synthesized sound effects for cards, whistle, goals, and UI clicks
 
-let audioCtx: AudioContext | null = null;
+let audioCtx = null;
 
-function getCtx(): AudioContext | null {
+function getCtx() {
   if (typeof window === 'undefined') return null;
   if (!audioCtx) {
-    const AudioContextClass = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (AudioContextClass) {
       audioCtx = new AudioContextClass();
     }
@@ -16,14 +16,7 @@ function getCtx(): AudioContext | null {
   return audioCtx;
 }
 
-function playTone(
-  freq: number,
-  duration: number,
-  type: OscillatorType = 'sine',
-  gainPeak = 0.08,
-  delay = 0,
-  freqEnd?: number
-) {
+function playTone(freq, duration, type = 'sine', gainPeak = 0.08, delay = 0, freqEnd) {
   const ctx = getCtx();
   if (!ctx) return;
 
@@ -49,17 +42,17 @@ function playTone(
 }
 
 export const soundFX = {
-  click(muted: boolean) {
+  click(muted) {
     if (muted) return;
     playTone(540, 0.055, 'triangle', 0.045, 0, 380);
   },
 
-  cardFlip(muted: boolean) {
+  cardFlip(muted) {
     if (muted) return;
     playTone(340, 0.11, 'sine', 0.06, 0, 620);
   },
 
-  legendReveal(muted: boolean) {
+  legendReveal(muted) {
     if (muted) return;
     playTone(523.25, 0.28, 'triangle', 0.08, 0);
     playTone(659.25, 0.28, 'triangle', 0.08, 0.08);
@@ -67,19 +60,19 @@ export const soundFX = {
     playTone(1046.5, 0.5, 'sine', 0.1, 0.24);
   },
 
-  transfer(muted: boolean) {
+  transfer(muted) {
     if (muted) return;
     playTone(587.33, 0.14, 'sine', 0.07, 0);
     playTone(880, 0.22, 'sine', 0.07, 0.09);
   },
 
-  whistle(muted: boolean) {
+  whistle(muted) {
     if (muted) return;
     playTone(2650, 0.18, 'sine', 0.05, 0, 2780);
     playTone(2720, 0.26, 'sine', 0.05, 0.21, 2600);
   },
 
-  goal(muted: boolean) {
+  goal(muted) {
     if (muted) return;
     playTone(392, 0.22, 'sawtooth', 0.04, 0);
     playTone(493.88, 0.24, 'sawtooth', 0.04, 0.07);
@@ -87,7 +80,7 @@ export const soundFX = {
     playTone(783.99, 0.48, 'triangle', 0.09, 0.22);
   },
 
-  penaltyKick(muted: boolean, scored: boolean) {
+  penaltyKick(muted, scored) {
     if (muted) return;
     playTone(180, 0.09, 'triangle', 0.09, 0, 90);
     if (scored) {

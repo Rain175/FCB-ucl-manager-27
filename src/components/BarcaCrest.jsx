@@ -1,10 +1,6 @@
 import React from 'react';
 
-interface BarcaCrestProps {
-  className?: string;
-}
-
-export const BarcaCrest: React.FC<BarcaCrestProps> = ({ className = 'w-5 h-5' }) => {
+export const BarcaCrest = ({ className = 'w-5 h-5' }) => {
   return (
     <svg
       viewBox="0 0 64 72"

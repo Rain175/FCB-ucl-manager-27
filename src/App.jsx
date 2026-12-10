@@ -5,24 +5,8 @@ import {
   INITIAL_STARTING_XI_IDS,
   LA_MASIA_PACK_POOL,
   TRANSFER_MARKET_POOL,
-  UCL_CLUBS,
   getPressScenario,
 } from './data/players';
-import {
-  CareerState,
-  CompetitionType,
-  FcIqRole,
-  FormationId,
-  KnockoutRound,
-  Mentality,
-  NavTab,
-  PlayerCard,
-  PlayerForm,
-  PlayerProgression,
-  PressOption,
-  SquadRole,
-  TrainingFocus,
-} from './types/game';
 import {
   addDaysIso,
   buildAutoMonthTrainingSchedule,
@@ -62,14 +46,14 @@ import {
 
 const STORAGE_KEY = 'barca_ucl_manager_27_save_v1';
 
-const ROUND_ORDER_VALUE: Record<KnockoutRound, number> = {
+const ROUND_ORDER_VALUE = {
   R16: 1,
   QF: 2,
   SF: 3,
   FINAL: 4,
 };
 
-function defaultPlayerProgression(): PlayerProgression {
+function defaultPlayerProgression() {
   return {
     fitness: 95,
     sharpness: 75,
@@ -82,21 +66,18 @@ function defaultPlayerProgression(): PlayerProgression {
   };
 }
 
-function buildInitialProgression(
-  roster: PlayerCard[],
-  existing?: Record<string, PlayerProgression>
-): Record<string, PlayerProgression> {
-  const map: Record<string, PlayerProgression> = {};
+function buildInitialProgression(roster, existing) {
+  const map = {};
   roster.forEach((p) => {
     map[p.id] = existing?.[p.id] ?? defaultPlayerProgression();
   });
   return map;
 }
 
-function buildInitialCareerState(): CareerState {
+function buildInitialCareerState() {
   const seasonStartYear = 2026;
   const { standings, schedule } = createInitialLeaguePhase();
-  const formationId: FormationId = '4-3-3-holding';
+  const formationId = '4-3-3-holding';
   const calendarFixtures = generateSeasonCalendar(seasonStartYear, schedule);
   const initialDate = `${seasonStartYear}-07-01`;
   const initialTrainingSchedule = buildAutoMonthTrainingSchedule(
@@ -161,17 +142,17 @@ function buildInitialCareerState(): CareerState {
   };
 }
 
-function loadCareerState(): CareerState {
+function loadCareerState() {
   if (typeof window === 'undefined') return buildInitialCareerState();
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return buildInitialCareerState();
-    const parsed = JSON.parse(raw) as Partial<CareerState>;
+    const parsed = JSON.parse(raw);
     if (!parsed.clubRoster || !parsed.startingXIIds || parsed.startingXIIds.length !== 11) {
       return buildInitialCareerState();
     }
     const base = buildInitialCareerState();
-    const catalogMap = new Map<string, PlayerCard>();
+    const catalogMap = new Map();
     [
       ...INITIAL_BARCA_SQUAD,
       ...LA_MASIA_PACK_POOL,
@@ -193,7 +174,7 @@ function loadCareerState(): CareerState {
       syncedRosterIds.has(id) ? id : INITIAL_STARTING_XI_IDS[idx]
     );
 
-    const formationId: FormationId =
+    const formationId =
       parsed.formationId && FORMATIONS[parsed.formationId]
         ? parsed.formationId
         : base.formationId;
@@ -210,13 +191,13 @@ function loadCareerState(): CareerState {
 
     const leaguePhaseData = hasValidLeague
       ? {
-          campaignPhase: parsed.campaignPhase ?? ('LEAGUE_PHASE' as const),
+          campaignPhase: parsed.campaignPhase ?? 'LEAGUE_PHASE',
           currentMatchday: parsed.currentMatchday ?? 1,
-          leagueStandings: parsed.leagueStandings!,
-          leagueSchedule: parsed.leagueSchedule!,
+          leagueStandings: parsed.leagueStandings,
+          leagueSchedule: parsed.leagueSchedule,
         }
       : {
-          campaignPhase: 'LEAGUE_PHASE' as const,
+          campaignPhase: 'LEAGUE_PHASE',
           currentMatchday: 1,
           leagueStandings: base.leagueStandings,
           leagueSchedule: base.leagueSchedule,
@@ -264,8 +245,8 @@ function loadCareerState(): CareerState {
 }
 
 export default function App() {
-  const [career, setCareer] = useState<CareerState>(() => loadCareerState());
-  const [activeTab, setActiveTab] = useState<NavTab>('squad');
+  const [career, setCareer] = useState(() => loadCareerState());
+  const [activeTab, setActiveTab] = useState('squad');
   const [showOutcomeModal, setShowOutcomeModal] = useState(false);
 
   // Auto-persist career state to localStorage
@@ -278,15 +259,13 @@ export default function App() {
   }, [career]);
 
   const rosterMap = useMemo(() => {
-    const map = new Map<string, PlayerCard>();
+    const map = new Map();
     career.clubRoster.forEach((p) => map.set(p.id, p));
     return map;
   }, [career.clubRoster]);
 
   const startingXI = useMemo(() => {
-    return career.startingXIIds
-      .map((id) => rosterMap.get(id))
-      .filter((p): p is PlayerCard => Boolean(p));
+    return career.startingXIIds.map((id) => rosterMap.get(id)).filter(Boolean);
   }, [career.startingXIIds, rosterMap]);
 
   const benchPlayers = useMemo(() => {
@@ -353,23 +332,14 @@ export default function App() {
       : `UCL ${getRoundLabel(career.currentRound)}`
   }`;
 
-  const handleSelectTab = (tab: NavTab) => {
+  const handleSelectTab = (tab) => {
     soundFX.click(career.muted);
     setActiveTab(tab);
   };
 
-  const executeTrainingStep = (
-    roster: PlayerCard[],
-    progression: Record<string, PlayerProgression>,
-    morale: number,
-    focus: TrainingFocus
-  ): {
-    nextProg: Record<string, PlayerProgression>;
-    nextMorale: number;
-    breakthroughs: string[];
-  } => {
-    const nextProg: Record<string, PlayerProgression> = {};
-    const breakthroughs: string[] = [];
+  const executeTrainingStep = (roster, progression, morale, focus) => {
+    const nextProg = {};
+    const breakthroughs = [];
 
     roster.forEach((p) => {
       const cur = progression[p.id] ?? defaultPlayerProgression();
@@ -415,9 +385,9 @@ export default function App() {
     return { nextProg, nextMorale, breakthroughs };
   };
 
-  const applyDateAdvance = (prev: CareerState, targetDate: string): CareerState => {
+  const applyDateAdvance = (prev, targetDate) => {
     const daysPassed = Math.max(1, daysBetweenIso(prev.currentDate, targetDate));
-    let nextProg: Record<string, PlayerProgression> = {};
+    let nextProg = {};
     prev.clubRoster.forEach((p) => {
       const cur = prev.progression[p.id] ?? defaultPlayerProgression();
       nextProg[p.id] = {
@@ -428,8 +398,8 @@ export default function App() {
 
     let nextMorale = prev.morale;
     const nextSchedule = { ...prev.trainingSchedule };
-    const executedSessions: string[] = [];
-    const allBreakthroughs: string[] = [];
+    const executedSessions = [];
+    const allBreakthroughs = [];
 
     for (let i = 0; i < daysPassed; i++) {
       const checkDate = addDaysIso(prev.currentDate, i);
@@ -510,7 +480,7 @@ export default function App() {
     });
   };
 
-  const handleAdvanceToDate = (requestedDate: string) => {
+  const handleAdvanceToDate = (requestedDate) => {
     soundFX.click(career.muted);
     if (requestedDate <= career.currentDate) return;
     const seasonEndDate = `${career.seasonStartYear + 1}-06-30`;
@@ -541,7 +511,7 @@ export default function App() {
     setActiveTab('matchday');
   };
 
-  const handleSetTrainingForDate = (dateStr: string, focus: TrainingFocus | null) => {
+  const handleSetTrainingForDate = (dateStr, focus) => {
     soundFX.click(career.muted);
     setCareer((prev) => {
       if (dateStr < prev.currentDate) return prev;
@@ -559,7 +529,7 @@ export default function App() {
     });
   };
 
-  const handleAutoScheduleMonth = (year: number, month: number) => {
+  const handleAutoScheduleMonth = (year, month) => {
     soundFX.click(career.muted);
     setCareer((prev) => ({
       ...prev,
@@ -573,11 +543,11 @@ export default function App() {
     }));
   };
 
-  const handleClearMonthTraining = (year: number, month: number) => {
+  const handleClearMonthTraining = (year, month) => {
     soundFX.click(career.muted);
     const prefix = `${year}-${String(month).padStart(2, '0')}-`;
     setCareer((prev) => {
-      const nextSchedule: Record<string, TrainingFocus> = {};
+      const nextSchedule = {};
       Object.entries(prev.trainingSchedule).forEach(([d, f]) => {
         if (!d.startsWith(prefix)) nextSchedule[d] = f;
       });
@@ -601,7 +571,7 @@ export default function App() {
         age: p.age + 1,
       }));
 
-      const resetProgression: Record<string, PlayerProgression> = {};
+      const resetProgression = {};
       agedRoster.forEach((p) => {
         const cur = prev.progression[p.id] ?? defaultPlayerProgression();
         resetProgression[p.id] = {
@@ -653,7 +623,7 @@ export default function App() {
     setActiveTab('bracket');
   };
 
-  const handleSwapSlotWithPlayer = (slotIndex: number, targetPlayerId: string) => {
+  const handleSwapSlotWithPlayer = (slotIndex, targetPlayerId) => {
     soundFX.click(career.muted);
     setCareer((prev) => {
       const nextXI = [...prev.startingXIIds];
@@ -669,7 +639,7 @@ export default function App() {
     });
   };
 
-  const handleSwapPitchSlots = (slotA: number, slotB: number) => {
+  const handleSwapPitchSlots = (slotA, slotB) => {
     soundFX.click(career.muted);
     setCareer((prev) => {
       const nextXI = [...prev.startingXIIds];
@@ -680,7 +650,7 @@ export default function App() {
     });
   };
 
-  const handleChangeFormation = (formationId: FormationId) => {
+  const handleChangeFormation = (formationId) => {
     soundFX.click(career.muted);
     setCareer((prev) => ({
       ...prev,
@@ -689,7 +659,7 @@ export default function App() {
     }));
   };
 
-  const handleChangeSlotRole = (slotIndex: number, role: FcIqRole) => {
+  const handleChangeSlotRole = (slotIndex, role) => {
     soundFX.click(career.muted);
     setCareer((prev) => {
       const nextRoles = [...prev.slotRoles];
@@ -698,12 +668,12 @@ export default function App() {
     });
   };
 
-  const handleChangeMentality = (mentality: Mentality) => {
+  const handleChangeMentality = (mentality) => {
     soundFX.click(career.muted);
     setCareer((prev) => ({ ...prev, mentality }));
   };
 
-  const handleToggleBoost = (boostId: string) => {
+  const handleToggleBoost = (boostId) => {
     soundFX.click(career.muted);
     setCareer((prev) => {
       const exists = prev.activeBoostIds.includes(boostId);
@@ -721,7 +691,7 @@ export default function App() {
     });
   };
 
-  const handleRunTraining = (focus: TrainingFocus) => {
+  const handleRunTraining = (focus) => {
     soundFX.click(career.muted);
     setCareer((prev) => {
       if (prev.trainingCompletedThisWeek) return prev;
@@ -742,7 +712,7 @@ export default function App() {
           Math.max(1, prev.clubRoster.length)
       );
 
-      const focusLabelMap: Record<TrainingFocus, string> = {
+      const focusLabelMap = {
         sharpness: 'Sharpness & Finishing Drills',
         tactical: 'FC IQ Tactical Pressing',
         recovery: 'Recovery & Active Rest',
@@ -768,7 +738,7 @@ export default function App() {
     });
   };
 
-  const handleUnlockSkillPlayer = (player: PlayerCard, costPoints: number) => {
+  const handleUnlockSkillPlayer = (player, costPoints) => {
     if (player.rarity === 'legend') {
       soundFX.legendReveal(career.muted);
     } else {
@@ -798,14 +768,7 @@ export default function App() {
     });
   };
 
-  const handleCompleteNegotiatedTransfer = (deal: {
-    player: PlayerCard;
-    cashFeeM: number;
-    swapPlayerId: string | null;
-    wageK: number;
-    contractYears: number;
-    squadRole: SquadRole;
-  }) => {
+  const handleCompleteNegotiatedTransfer = (deal) => {
     soundFX.transfer(career.muted);
     setCareer((prev) => {
       if (prev.transferBudgetM < deal.cashFeeM) return prev;
@@ -839,7 +802,7 @@ export default function App() {
     });
   };
 
-  const handleNegotiationWalkAway = (playerId: string) => {
+  const handleNegotiationWalkAway = (playerId) => {
     setCareer((prev) => {
       const [y, m] = prev.currentDate.split('-').map(Number);
       const blockedUntil =
@@ -854,7 +817,7 @@ export default function App() {
     });
   };
 
-  const handleSellClubPlayer = (playerId: string, refundM: number) => {
+  const handleSellClubPlayer = (playerId, refundM) => {
     soundFX.transfer(career.muted);
     setCareer((prev) => {
       if (prev.startingXIIds.includes(playerId)) return prev;
@@ -869,22 +832,7 @@ export default function App() {
     });
   };
 
-  const handleMatchFinished = (result: {
-    fixtureId: string;
-    competition: CompetitionType;
-    mode: 'league' | 'knockout' | 'domestic';
-    matchday?: number;
-    tieId?: string;
-    legNumber?: 1 | 2;
-    barcaGoals: number;
-    opponentGoals: number;
-    possession: number;
-    decidedByPenalties: boolean;
-    penaltySummary?: string;
-    barcaWonTie?: boolean;
-    playedPlayerIds: string[];
-    finalStaminaMap: Record<string, number>;
-  }) => {
+  const handleMatchFinished = (result) => {
     setCareer((prev) => {
       const wonMatch =
         result.barcaGoals > result.opponentGoals ||
@@ -897,8 +845,8 @@ export default function App() {
 
       // Persistent player progression updates
       const playedSet = new Set(result.playedPlayerIds);
-      const nextProgression: Record<string, PlayerProgression> = {};
-      const matchBreakthroughs: string[] = [];
+      const nextProgression = {};
+      const matchBreakthroughs = [];
 
       prev.clubRoster.forEach((p) => {
         const cur = prev.progression[p.id] ?? defaultPlayerProgression();
@@ -906,7 +854,7 @@ export default function App() {
         let sharpness = cur.sharpness;
         let devXp = cur.devXp;
         let ovrBonus = cur.ovrBonus;
-        let form: PlayerForm = cur.form;
+        let form = cur.form;
 
         if (playedSet.has(p.id)) {
           const endStam = result.finalStaminaMap[p.id] ?? Math.max(40, cur.fitness - 24);
@@ -1294,7 +1242,7 @@ export default function App() {
     });
   };
 
-  const handleSelectPressOption = (option: PressOption) => {
+  const handleSelectPressOption = (option) => {
     soundFX.click(career.muted);
     const endedUcl = career.campaignStatus !== 'ACTIVE';
 

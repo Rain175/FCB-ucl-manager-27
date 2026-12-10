@@ -13,58 +13,19 @@ import {
   LA_MASIA_PACK_POOL,
   TRANSFER_MARKET_POOL,
 } from '../data/players';
-import {
-  CareerState,
-  KnockoutRound,
-  PlayerCard,
-  Position,
-  SquadRole,
-} from '../types/game';
 import { getTransferWindowStatus } from '../utils/calendar';
 import { getTargetMeta } from '../utils/negotiation';
 import { PlayerShieldCard } from './PlayerShieldCard';
 import { TransferNegotiationModal } from './TransferNegotiationModal';
 
-interface TransfersAndScoutingProps {
-  clubRoster: PlayerCard[];
-  startingXI: PlayerCard[];
-  startingXIIds: string[];
-  budgetM: number;
-  uclPoints: number;
-  teamOvr: number;
-  career: CareerState;
-  onCompleteNegotiatedTransfer: (deal: {
-    player: PlayerCard;
-    cashFeeM: number;
-    swapPlayerId: string | null;
-    wageK: number;
-    contractYears: number;
-    squadRole: SquadRole;
-  }) => void;
-  onNegotiationWalkAway: (playerId: string) => void;
-  onUnlockSkillPlayer: (player: PlayerCard, costPoints: number) => void;
-  onSellClubPlayer: (playerId: string, refundM: number) => void;
-}
-
-type SubTab = 'market' | 'lamasia' | 'legends' | 'sell';
-
-const ROUND_RANK: Record<KnockoutRound, number> = {
+const ROUND_RANK = {
   R16: 1,
   QF: 2,
   SF: 3,
   FINAL: 4,
 };
 
-interface SkillUnlockRule {
-  playerId: string;
-  title: string;
-  requirementLabel: string;
-  costPoints: number;
-  isUnlocked: (c: CareerState) => boolean;
-  progressText: (c: CareerState) => string;
-}
-
-const LA_MASIA_MILESTONES: SkillUnlockRule[] = [
+const LA_MASIA_MILESTONES = [
   {
     playerId: 'masia-guille',
     title: 'Tactical Midfield Synergy',
@@ -118,7 +79,7 @@ const LA_MASIA_MILESTONES: SkillUnlockRule[] = [
   },
 ];
 
-const LEGEND_MILESTONES: SkillUnlockRule[] = [
+const LEGEND_MILESTONES = [
   {
     playerId: 'legend-busquets',
     title: 'Tiki-Taka Controller',
@@ -194,7 +155,7 @@ const LEGEND_MILESTONES: SkillUnlockRule[] = [
   },
 ];
 
-export const TransfersAndScouting: React.FC<TransfersAndScoutingProps> = ({
+export const TransfersAndScouting = ({
   clubRoster,
   startingXI,
   startingXIIds,
@@ -207,10 +168,10 @@ export const TransfersAndScouting: React.FC<TransfersAndScoutingProps> = ({
   onUnlockSkillPlayer,
   onSellClubPlayer,
 }) => {
-  const [subTab, setSubTab] = useState<SubTab>('market');
-  const [marketFilter, setMarketFilter] = useState<'ALL' | 'ATT' | 'MID' | 'DEF' | 'GK'>('ALL');
-  const [feedbackMsg, setFeedbackMsg] = useState<string | null>(null);
-  const [negotiatingPlayer, setNegotiatingPlayer] = useState<PlayerCard | null>(null);
+  const [subTab, setSubTab] = useState('market');
+  const [marketFilter, setMarketFilter] = useState('ALL');
+  const [feedbackMsg, setFeedbackMsg] = useState(null);
+  const [negotiatingPlayer, setNegotiatingPlayer] = useState(null);
 
   const windowStatus = useMemo(
     () => getTransferWindowStatus(career.currentDate),
@@ -220,7 +181,7 @@ export const TransfersAndScouting: React.FC<TransfersAndScoutingProps> = ({
   const ownedIds = useMemo(() => new Set(clubRoster.map((p) => p.id)), [clubRoster]);
 
   const filteredMarket = useMemo(() => {
-    const groupMap: Record<'ATT' | 'MID' | 'DEF' | 'GK', Position[]> = {
+    const groupMap = {
       ATT: ['ST', 'LW', 'RW'],
       MID: ['CAM', 'CM', 'CDM'],
       DEF: ['LB', 'CB', 'RB'],
@@ -357,7 +318,7 @@ export const TransfersAndScouting: React.FC<TransfersAndScoutingProps> = ({
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-1.5">
-              {(['ALL', 'ATT', 'MID', 'DEF', 'GK'] as const).map((group) => (
+              {['ALL', 'ATT', 'MID', 'DEF', 'GK'].map((group) => (
                 <button
                   key={group}
                   type="button"
@@ -460,7 +421,7 @@ export const TransfersAndScouting: React.FC<TransfersAndScoutingProps> = ({
                           Locked (€{player.marketValueM}M)
                         </>
                       ) : (
-                        `Negotiate Transfer`
+                        'Negotiate Transfer'
                       )}
                     </button>
                   </div>

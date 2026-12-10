@@ -2,15 +2,6 @@ import React, { useMemo, useState } from 'react';
 import { ArrowLeftRight, ShieldCheck, Sparkles, Sliders, Cpu } from 'lucide-react';
 import { MATCHDAY_BOOSTS } from '../data/players';
 import {
-  FcIqRole,
-  FormationId,
-  Mentality,
-  PlayerCard,
-  PlayerProgression,
-  Position,
-  SquadMetrics,
-} from '../types/game';
-import {
   FORMATIONS,
   getEffectivePlayerOvr,
   getPositionFit,
@@ -18,33 +9,7 @@ import {
 } from '../utils/chemistry';
 import { PlayerShieldCard } from './PlayerShieldCard';
 
-interface SquadBuilderProps {
-  clubRoster: PlayerCard[];
-  startingXI: PlayerCard[];
-  startingXIIds: string[];
-  formationId: FormationId;
-  slotRoles: FcIqRole[];
-  progression: Record<string, PlayerProgression>;
-  metrics: SquadMetrics;
-  mentality: Mentality;
-  activeBoostIds: string[];
-  onSwapSlotWithPlayer: (slotIndex: number, targetPlayerId: string) => void;
-  onSwapPitchSlots: (slotA: number, slotB: number) => void;
-  onChangeFormation: (formationId: FormationId) => void;
-  onChangeSlotRole: (slotIndex: number, role: FcIqRole) => void;
-  onChangeMentality: (mentality: Mentality) => void;
-  onToggleBoost: (boostId: string) => void;
-  onGoToMatchday: () => void;
-}
-
-type DrawerTab = 'bench' | 'fciq' | 'tactics' | 'boosts';
-
-const MENTALITY_OPTIONS: Array<{
-  id: Mentality;
-  title: string;
-  summary: string;
-  modifiers: string;
-}> = [
+const MENTALITY_OPTIONS = [
   {
     id: 'tiki-taka',
     title: 'Tiki-Taka Possession',
@@ -65,7 +30,7 @@ const MENTALITY_OPTIONS: Array<{
   },
 ];
 
-const POSITION_FILTERS: Array<'ALL' | Position> = [
+const POSITION_FILTERS = [
   'ALL',
   'GK',
   'LB',
@@ -79,7 +44,7 @@ const POSITION_FILTERS: Array<'ALL' | Position> = [
   'RW',
 ];
 
-export const SquadBuilder: React.FC<SquadBuilderProps> = ({
+export const SquadBuilder = ({
   clubRoster,
   startingXI,
   startingXIIds,
@@ -97,9 +62,9 @@ export const SquadBuilder: React.FC<SquadBuilderProps> = ({
   onToggleBoost,
   onGoToMatchday,
 }) => {
-  const [selectedSlot, setSelectedSlot] = useState<number | null>(null);
-  const [drawerTab, setDrawerTab] = useState<DrawerTab>('bench');
-  const [posFilter, setPosFilter] = useState<'ALL' | Position>('ALL');
+  const [selectedSlot, setSelectedSlot] = useState(null);
+  const [drawerTab, setDrawerTab] = useState('bench');
+  const [posFilter, setPosFilter] = useState('ALL');
 
   const formation = FORMATIONS[formationId] ?? FORMATIONS['4-3-3-holding'];
 
@@ -133,7 +98,7 @@ export const SquadBuilder: React.FC<SquadBuilderProps> = ({
     );
   }, [clubRoster, startingXIIds, posFilter, selectedSlot, formation, progression]);
 
-  const handlePitchCardClick = (slotIndex: number) => {
+  const handlePitchCardClick = (slotIndex) => {
     if (selectedSlot === null) {
       setSelectedSlot(slotIndex);
       return;
@@ -200,7 +165,7 @@ export const SquadBuilder: React.FC<SquadBuilderProps> = ({
       {/* Formation Switcher Strip */}
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-          {(Object.keys(FORMATIONS) as FormationId[]).map((fId) => {
+          {Object.keys(FORMATIONS).map((fId) => {
             const f = FORMATIONS[fId];
             const active = formationId === fId;
             return (
@@ -319,7 +284,7 @@ export const SquadBuilder: React.FC<SquadBuilderProps> = ({
             </div>
             {selectedSlotInfo && selectedSlotPlayer ? (
               <span className="text-cyan-300 font-medium">
-                Selected: {selectedSlotPlayer.shortName} ({selectedSlotInfo.label} · {slotRoles[selectedSlot!]})
+                Selected: {selectedSlotPlayer.shortName} ({selectedSlotInfo.label} · {slotRoles[selectedSlot]})
               </span>
             ) : (
               <span>Rotate fatigued starters before kickoff</span>
@@ -536,7 +501,7 @@ export const SquadBuilder: React.FC<SquadBuilderProps> = ({
 
                       <select
                         value={currentRole}
-                        onChange={(e) => onChangeSlotRole(idx, e.target.value as FcIqRole)}
+                        onChange={(e) => onChangeSlotRole(idx, e.target.value)}
                         aria-label={`FC IQ Role for ${player.shortName}`}
                         className="bg-[#0A1022] border border-white/15 rounded-lg px-2.5 py-1.5 text-xs text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
                       >

@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { Volume2, VolumeX, RotateCcw, Play, FastForward, Calendar } from 'lucide-react';
-import { CalendarFixture, NavTab } from '../types/game';
 import {
   formatDisplayDate,
   getNextCalendarEvent,
@@ -8,27 +7,7 @@ import {
   getTransferWindowStatus,
 } from '../utils/calendar';
 
-interface TopNavProps {
-  activeTab: NavTab;
-  onSelectTab: (tab: NavTab) => void;
-  budgetM: number;
-  uclPoints: number;
-  teamOvr: number;
-  chemistry: number;
-  morale: number;
-  boardConfidence: number;
-  seasonStartYear: number;
-  currentDate: string;
-  calendarFixtures: CalendarFixture[];
-  muted: boolean;
-  onToggleMute: () => void;
-  onAdvanceCalendar: () => void;
-  onGoToMatchday: () => void;
-  onStartNewSeason: () => void;
-  onResetCareer: () => void;
-}
-
-const NAV_ITEMS: Array<{ id: NavTab; label: string }> = [
+const NAV_ITEMS = [
   { id: 'squad', label: 'Squad & FC IQ' },
   { id: 'training', label: 'Training' },
   { id: 'transfers', label: 'Transfers' },
@@ -36,7 +15,7 @@ const NAV_ITEMS: Array<{ id: NavTab; label: string }> = [
   { id: 'matchday', label: 'Matchday' },
 ];
 
-export const TopNav: React.FC<TopNavProps> = ({
+export const TopNav = ({
   activeTab,
   onSelectTab,
   budgetM,

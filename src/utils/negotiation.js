@@ -1,6 +1,4 @@
-import { PlayerCard, SquadRole, TransferMarketMeta } from '../types/game';
-
-export const TRANSFER_TARGET_META: Record<string, TransferMarketMeta> = {
+export const TRANSFER_TARGET_META = {
   'tm-nico-williams': {
     sellingClub: 'Athletic Club',
     contractYearsLeft: 3,
@@ -99,7 +97,7 @@ export const TRANSFER_TARGET_META: Record<string, TransferMarketMeta> = {
   },
 };
 
-export function getTargetMeta(player: PlayerCard): TransferMarketMeta {
+export function getTargetMeta(player) {
   return (
     TRANSFER_TARGET_META[player.id] ?? {
       sellingClub: 'European Rival',
@@ -110,7 +108,7 @@ export function getTargetMeta(player: PlayerCard): TransferMarketMeta {
   );
 }
 
-export function computeClubInitialAskingM(player: PlayerCard, meta: TransferMarketMeta): number {
+export function computeClubInitialAskingM(player, meta) {
   const ageMult = player.age <= 24 ? 1.12 : player.age >= 30 ? 0.9 : 1.0;
   const contractMult =
     meta.contractYearsLeft >= 4
@@ -130,28 +128,12 @@ export function computeClubInitialAskingM(player: PlayerCard, meta: TransferMark
   return Math.max(8, Math.round(player.marketValueM * ageMult * contractMult * importanceMult));
 }
 
-export function computeSwapPlayerCredit(swapPlayer: PlayerCard | null): number {
+export function computeSwapPlayerCredit(swapPlayer) {
   if (!swapPlayer) return 0;
   return Math.max(5, Math.round(swapPlayer.marketValueM * 0.88));
 }
 
-export interface ClubOfferEvalResult {
-  outcome: 'ACCEPTED' | 'COUNTER' | 'REJECTED' | 'WALKED_AWAY';
-  nextAskingM: number;
-  patienceDelta: number;
-  message: string;
-}
-
-export function evaluateClubOffer(params: {
-  player: PlayerCard;
-  meta: TransferMarketMeta;
-  cashOfferM: number;
-  swapPlayer: PlayerCard | null;
-  currentAskingM: number;
-  minWalkFloorM: number;
-  round: number;
-  patience: number;
-}): ClubOfferEvalResult {
+export function evaluateClubOffer(params) {
   const {
     player,
     meta,
@@ -239,10 +221,7 @@ export function evaluateClubOffer(params: {
   };
 }
 
-export function getPlayerPreferredRole(
-  player: PlayerCard,
-  startingXI: PlayerCard[]
-): { preferredRole: SquadRole; positionComparisonText: string } {
+export function getPlayerPreferredRole(player, startingXI) {
   const samePosStarters = startingXI.filter(
     (s) => s.position === player.position || s.secondaryPositions.includes(player.position)
   );
@@ -267,34 +246,12 @@ export function getPlayerPreferredRole(
   };
 }
 
-export function computeBarcaPrestigeScore(
-  teamOvr: number,
-  morale: number,
-  uclTitlesWon: number
-): number {
+export function computeBarcaPrestigeScore(teamOvr, morale, uclTitlesWon) {
   // Base 84 for FC Barcelona prestige + team strength + morale + titles
   return Math.min(99, Math.round(76 + (teamOvr - 82) * 1.4 + (morale - 70) * 0.15 + uclTitlesWon * 4));
 }
 
-export interface PlayerContractEvalResult {
-  outcome: 'ACCEPTED' | 'ASK_MORE' | 'WALKED_AWAY';
-  desiredWageK: number;
-  desiredYears: number;
-  desiredRole: SquadRole;
-  message: string;
-}
-
-export function evaluatePlayerContract(params: {
-  player: PlayerCard;
-  meta: TransferMarketMeta;
-  offeredWageK: number;
-  offeredYears: number;
-  offeredRole: SquadRole;
-  prestigeScore: number;
-  preferredRole: SquadRole;
-  round: number;
-  patience: number;
-}): PlayerContractEvalResult {
+export function evaluatePlayerContract(params) {
   const {
     player,
     meta,
@@ -312,7 +269,7 @@ export function evaluatePlayerContract(params: {
   const baseDemandWage = Math.round(meta.currentWageK * 1.12 * prestigeDiscount);
 
   // Role penalty if offered lower role than expected
-  const roleRank: Record<SquadRole, number> = { Starter: 3, Rotation: 2, Prospect: 1 };
+  const roleRank = { Starter: 3, Rotation: 2, Prospect: 1 };
   const roleGap = roleRank[preferredRole] - roleRank[offeredRole];
 
   // If offered Prospect when wanting Starter -> huge wage premium needed or instant rejection

@@ -8,7 +8,6 @@ import {
   XCircle,
   ArrowRight,
 } from 'lucide-react';
-import { NegotiationLogEntry, PlayerCard, SquadRole } from '../types/game';
 import {
   computeBarcaPrestigeScore,
   computeClubInitialAskingM,
@@ -19,28 +18,7 @@ import {
   getTargetMeta,
 } from '../utils/negotiation';
 
-interface TransferNegotiationModalProps {
-  player: PlayerCard;
-  budgetM: number;
-  clubRoster: PlayerCard[];
-  startingXI: PlayerCard[];
-  startingXIIds: string[];
-  teamOvr: number;
-  morale: number;
-  uclTitlesWon: number;
-  onCompleteDeal: (deal: {
-    player: PlayerCard;
-    cashFeeM: number;
-    swapPlayerId: string | null;
-    wageK: number;
-    contractYears: number;
-    squadRole: SquadRole;
-  }) => void;
-  onWalkAway: (playerId: string) => void;
-  onClose: () => void;
-}
-
-export const TransferNegotiationModal: React.FC<TransferNegotiationModalProps> = ({
+export const TransferNegotiationModal = ({
   player,
   budgetM,
   clubRoster,
@@ -60,18 +38,18 @@ export const TransferNegotiationModal: React.FC<TransferNegotiationModalProps> =
     [initialAskingM]
   );
 
-  const [step, setStep] = useState<'club' | 'player' | 'done' | 'failed'>('club');
+  const [step, setStep] = useState('club');
 
   // Step A: Club-to-Club state
-  const [cashOfferM, setCashOfferM] = useState<number>(() =>
+  const [cashOfferM, setCashOfferM] = useState(() =>
     Math.min(Math.floor(budgetM), Math.max(5, Math.round(player.marketValueM * 0.95)))
   );
-  const [swapPlayerId, setSwapPlayerId] = useState<string>('');
+  const [swapPlayerId, setSwapPlayerId] = useState('');
   const [clubRound, setClubRound] = useState(1);
   const [clubPatience, setClubPatience] = useState(100);
   const [currentAskingM, setCurrentAskingM] = useState(initialAskingM);
   const [agreedCashM, setAgreedCashM] = useState(0);
-  const [agreedSwapId, setAgreedSwapId] = useState<string | null>(null);
+  const [agreedSwapId, setAgreedSwapId] = useState(null);
 
   // Step B: Player Contract state
   const prestigeScore = useMemo(
@@ -82,16 +60,16 @@ export const TransferNegotiationModal: React.FC<TransferNegotiationModalProps> =
     () => getPlayerPreferredRole(player, startingXI),
     [player, startingXI]
   );
-  const [offeredWageK, setOfferedWageK] = useState<number>(() =>
+  const [offeredWageK, setOfferedWageK] = useState(() =>
     Math.round(meta.currentWageK * 1.1)
   );
-  const [offeredYears, setOfferedYears] = useState<number>(player.age >= 29 ? 3 : 4);
-  const [offeredRole, setOfferedRole] = useState<SquadRole>(preferredRole);
+  const [offeredYears, setOfferedYears] = useState(player.age >= 29 ? 3 : 4);
+  const [offeredRole, setOfferedRole] = useState(preferredRole);
   const [playerRound, setPlayerRound] = useState(1);
   const [playerPatience, setPlayerPatience] = useState(100);
 
   // Shared negotiation history log
-  const [history, setHistory] = useState<NegotiationLogEntry[]>([
+  const [history, setHistory] = useState([
     {
       id: 'init-1',
       step: 'club',
@@ -115,7 +93,7 @@ export const TransferNegotiationModal: React.FC<TransferNegotiationModalProps> =
   const totalPackageM = Number((cashOfferM + swapCreditM).toFixed(1));
   const exceedsBudget = cashOfferM > budgetM || cashOfferM < 0;
 
-  const appendHistory = (entry: Omit<NegotiationLogEntry, 'id'>) => {
+  const appendHistory = (entry) => {
     setHistory((prev) => [
       ...prev,
       { ...entry, id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}` },
@@ -523,7 +501,7 @@ export const TransferNegotiationModal: React.FC<TransferNegotiationModalProps> =
                 <div className="space-y-1.5">
                   <span className="block text-xs font-semibold text-slate-200">Squad Role</span>
                   <div className="grid grid-cols-3 gap-2">
-                    {(['Starter', 'Rotation', 'Prospect'] as SquadRole[]).map((role) => (
+                    {['Starter', 'Rotation', 'Prospect'].map((role) => (
                       <button
                         key={role}
                         type="button"

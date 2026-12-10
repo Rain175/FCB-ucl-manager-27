@@ -1,18 +1,6 @@
 import { MATCHDAY_BOOSTS } from '../data/players';
-import {
-  ChemLinkLevel,
-  FcIqRole,
-  FormationConfig,
-  FormationId,
-  MatchdayBoost,
-  PitchSlotConfig,
-  PlayerCard,
-  PlayerProgression,
-  RoleAffinity,
-  SquadMetrics,
-} from '../types/game';
 
-export const FORMATIONS: Record<FormationId, FormationConfig> = {
+export const FORMATIONS = {
   '4-3-3-holding': {
     id: '4-3-3-holding',
     name: '4-3-3 Holding',
@@ -130,15 +118,11 @@ export const FORMATIONS: Record<FormationId, FormationConfig> = {
   },
 };
 
-export function getDefaultRolesForFormation(formationId: FormationId): FcIqRole[] {
+export function getDefaultRolesForFormation(formationId) {
   return FORMATIONS[formationId].slots.map((s) => s.defaultRole);
 }
 
-export function getRoleAffinity(
-  player: PlayerCard,
-  slot: PitchSlotConfig,
-  assignedRole: FcIqRole
-): RoleAffinity {
+export function getRoleAffinity(player, slot, assignedRole) {
   const fit = getPositionFit(player, slot);
   if (fit === 'out') return 'Base';
 
@@ -163,20 +147,14 @@ export function getRoleAffinity(
   return 'Role+';
 }
 
-export function getPositionFit(player: PlayerCard, slot: PitchSlotConfig): 'exact' | 'secondary' | 'out' {
+export function getPositionFit(player, slot) {
   if (player.position === slot.label) return 'exact';
   if (player.secondaryPositions.includes(slot.label)) return 'secondary';
   if (slot.acceptedPositions.includes(player.position)) return 'secondary';
   return 'out';
 }
 
-export function getEffectivePlayerOvr(
-  player: PlayerCard,
-  slot: PitchSlotConfig,
-  activeBoosts: MatchdayBoost[],
-  progression?: PlayerProgression,
-  assignedRole?: FcIqRole
-): number {
+export function getEffectivePlayerOvr(player, slot, activeBoosts, progression, assignedRole) {
   const fit = getPositionFit(player, slot);
   let penalty = 0;
   if (fit === 'secondary') penalty = -2;
@@ -214,12 +192,7 @@ export function getEffectivePlayerOvr(
   );
 }
 
-function getPairLinkLevel(
-  pA: PlayerCard,
-  slotA: PitchSlotConfig,
-  pB: PlayerCard,
-  slotB: PitchSlotConfig
-): ChemLinkLevel {
+function getPairLinkLevel(pA, slotA, pB, slotB) {
   const fitA = getPositionFit(pA, slotA);
   const fitB = getPositionFit(pB, slotB);
 
@@ -245,12 +218,12 @@ function getPairLinkLevel(
 }
 
 export function calculateSquadMetrics(
-  startingXI: PlayerCard[],
-  activeBoostIds: string[],
-  formationId: FormationId = '4-3-3-holding',
-  slotRoles?: FcIqRole[],
-  progressionMap?: Record<string, PlayerProgression>
-): SquadMetrics {
+  startingXI,
+  activeBoostIds,
+  formationId = '4-3-3-holding',
+  slotRoles,
+  progressionMap
+) {
   const formation = FORMATIONS[formationId] ?? FORMATIONS['4-3-3-holding'];
   const activeBoosts = MATCHDAY_BOOSTS.filter((b) => activeBoostIds.includes(b.id));
   const roles = slotRoles && slotRoles.length === 11 ? slotRoles : getDefaultRolesForFormation(formation.id);
@@ -259,7 +232,7 @@ export function calculateSquadMetrics(
     const pA = startingXI[from];
     const pB = startingXI[to];
     if (!pA || !pB) {
-      return { from, to, level: 'red' as ChemLinkLevel };
+      return { from, to, level: 'red' };
     }
     return {
       from,
@@ -310,7 +283,7 @@ export function calculateSquadMetrics(
     .filter((s) => ['LW', 'RW', 'ST'].includes(s.label))
     .map((s) => s.slotIndex);
 
-  const avg = (indices: number[]) =>
+  const avg = (indices) =>
     indices.length > 0
       ? Math.round(indices.reduce((acc, i) => acc + effectiveOvrs[i], 0) / indices.length)
       : 80;

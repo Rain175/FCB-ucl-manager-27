@@ -1,12 +1,4 @@
 import { UCL_CLUBS } from '../data/players';
-import {
-  CalendarFixture,
-  ClubTeam,
-  KnockoutRound,
-  KnockoutTie,
-  LeagueScheduleMatch,
-  TrainingFocus,
-} from '../types/game';
 
 const MONTH_SHORT = [
   'Jan',
@@ -38,64 +30,56 @@ const MONTH_FULL = [
   'December',
 ];
 
-export function parseIsoUtc(dateStr: string): Date {
+export function parseIsoUtc(dateStr) {
   const [y, m, d] = dateStr.split('-').map(Number);
   return new Date(Date.UTC(y, (m || 1) - 1, d || 1));
 }
 
-export function formatIsoUtc(date: Date): string {
+export function formatIsoUtc(date) {
   const y = date.getUTCFullYear();
   const m = String(date.getUTCMonth() + 1).padStart(2, '0');
   const d = String(date.getUTCDate()).padStart(2, '0');
   return `${y}-${m}-${d}`;
 }
 
-export function addDaysIso(dateStr: string, days: number): string {
+export function addDaysIso(dateStr, days) {
   const dt = parseIsoUtc(dateStr);
   dt.setUTCDate(dt.getUTCDate() + days);
   return formatIsoUtc(dt);
 }
 
-export function daysBetweenIso(fromStr: string, toStr: string): number {
+export function daysBetweenIso(fromStr, toStr) {
   const ms = parseIsoUtc(toStr).getTime() - parseIsoUtc(fromStr).getTime();
   return Math.round(ms / 86400000);
 }
 
-export function getMonthNumber(dateStr: string): number {
+export function getMonthNumber(dateStr) {
   return Number(dateStr.split('-')[1] || 7);
 }
 
-export function formatDisplayDate(dateStr: string): string {
+export function formatDisplayDate(dateStr) {
   const [y, m, d] = dateStr.split('-').map(Number);
   const mon = MONTH_SHORT[(m || 1) - 1] ?? 'Jul';
   return `${mon} ${d}, ${y}`;
 }
 
-export function formatShortMonthDay(dateStr: string): string {
+export function formatShortMonthDay(dateStr) {
   const [, m, d] = dateStr.split('-').map(Number);
   const mon = MONTH_SHORT[(m || 1) - 1] ?? 'Jul';
   return `${mon} ${d}`;
 }
 
-export function getSeasonLabel(seasonStartYear: number): string {
+export function getSeasonLabel(seasonStartYear) {
   const nextTwo = String((seasonStartYear + 1) % 100).padStart(2, '0');
   return `${seasonStartYear}/${nextTwo}`;
 }
 
-export function isTransferWindowOpen(dateStr: string): boolean {
+export function isTransferWindowOpen(dateStr) {
   const month = getMonthNumber(dateStr);
   return month === 7 || month === 8 || month === 1;
 }
 
-export interface TransferWindowStatus {
-  isOpen: boolean;
-  windowName: string;
-  headline: string;
-  reopenMonthName: string;
-  countdownDays: number;
-}
-
-export function getTransferWindowStatus(dateStr: string): TransferWindowStatus {
+export function getTransferWindowStatus(dateStr) {
   const [year, month] = dateStr.split('-').map(Number);
 
   if (month === 7 || month === 8) {
@@ -146,7 +130,7 @@ export function getTransferWindowStatus(dateStr: string): TransferWindowStatus {
   };
 }
 
-export const DOMESTIC_CLUBS: Record<string, ClubTeam> = {
+export const DOMESTIC_CLUBS = {
   realmadrid: UCL_CLUBS.realmadrid,
   atletico: UCL_CLUBS.atletico,
   athletic: {
@@ -242,15 +226,7 @@ export const DOMESTIC_CLUBS: Record<string, ClubTeam> = {
   },
 };
 
-function makeFixture(
-  id: string,
-  date: string,
-  competition: CalendarFixture['competition'],
-  roundLabel: string,
-  club: ClubTeam,
-  isHome: boolean,
-  extra?: Partial<CalendarFixture>
-): CalendarFixture {
+function makeFixture(id, date, competition, roundLabel, club, isHome, extra) {
   return {
     id,
     date,
@@ -274,10 +250,7 @@ function makeFixture(
   };
 }
 
-export function generateSeasonCalendar(
-  seasonStartYear: number,
-  uclSchedule: LeagueScheduleMatch[]
-): CalendarFixture[] {
+export function generateSeasonCalendar(seasonStartYear, uclSchedule) {
   const y1 = seasonStartYear;
   const y2 = seasonStartYear + 1;
 
@@ -292,7 +265,7 @@ export function generateSeasonCalendar(
     `${y2}-01-27`,
   ];
 
-  const fixtures: CalendarFixture[] = [];
+  const fixtures = [];
 
   // UCL League Phase (8 Matchdays)
   uclSchedule.forEach((m, idx) => {
@@ -317,7 +290,7 @@ export function generateSeasonCalendar(
   });
 
   // Key La Liga Campaign Fixtures (10 marquee fixtures Aug -> May)
-  const laLigaPlan: Array<{ date: string; round: string; oppId: string; home: boolean }> = [
+  const laLigaPlan = [
     { date: `${y1}-08-16`, round: 'La Liga MD 1', oppId: 'valencia', home: false },
     { date: `${y1}-08-23`, round: 'La Liga MD 2', oppId: 'athletic', home: true },
     { date: `${y1}-09-12`, round: 'La Liga MD 3', oppId: 'girona', home: false },
@@ -372,11 +345,7 @@ export function generateSeasonCalendar(
   return fixtures.sort((a, b) => a.date.localeCompare(b.date));
 }
 
-export function getUclKnockoutFixtureDate(
-  seasonStartYear: number,
-  round: KnockoutRound,
-  legNumber: 1 | 2
-): string {
+export function getUclKnockoutFixtureDate(seasonStartYear, round, legNumber) {
   const y2 = seasonStartYear + 1;
   if (round === 'R16') return legNumber === 1 ? `${y2}-02-17` : `${y2}-03-10`;
   if (round === 'QF') return legNumber === 1 ? `${y2}-04-07` : `${y2}-04-14`;
@@ -384,11 +353,7 @@ export function getUclKnockoutFixtureDate(
   return `${y2}-05-30`;
 }
 
-export function createUclKnockoutCalendarFixture(
-  seasonStartYear: number,
-  tie: KnockoutTie,
-  legNumber: 1 | 2
-): CalendarFixture {
+export function createUclKnockoutCalendarFixture(seasonStartYear, tie, legNumber) {
   const isFinal = tie.round === 'FINAL';
   const oppId = tie.homeTeamId === 'barca' ? tie.awayTeamId : tie.homeTeamId;
   const opp = UCL_CLUBS[oppId] ?? UCL_CLUBS.realmadrid;
@@ -399,7 +364,7 @@ export function createUclKnockoutCalendarFixture(
     ? tie.homeTeamId === 'barca'
     : tie.awayTeamId === 'barca';
 
-  const roundMap: Record<KnockoutRound, string> = {
+  const roundMap = {
     R16: `UCL R16 · Leg ${legNumber}`,
     QF: `UCL QF · Leg ${legNumber}`,
     SF: `UCL SF · Leg ${legNumber}`,
@@ -421,7 +386,7 @@ export function createUclKnockoutCalendarFixture(
   );
 }
 
-export function createCopaFinalCalendarFixture(seasonStartYear: number): CalendarFixture {
+export function createCopaFinalCalendarFixture(seasonStartYear) {
   const y2 = seasonStartYear + 1;
   return makeFixture(
     `copa-final-${y2}`,
@@ -433,18 +398,7 @@ export function createCopaFinalCalendarFixture(seasonStartYear: number): Calenda
   );
 }
 
-export interface NextCalendarEvent {
-  type: 'MATCH_TODAY' | 'NEXT_MATCH' | 'TRANSFER_MILESTONE' | 'SEASON_END';
-  targetDate: string;
-  label: string;
-  fixture?: CalendarFixture;
-}
-
-export function getNextCalendarEvent(
-  currentDate: string,
-  fixtures: CalendarFixture[],
-  seasonStartYear: number
-): NextCalendarEvent {
+export function getNextCalendarEvent(currentDate, fixtures, seasonStartYear) {
   const unplayed = fixtures
     .filter((f) => !f.played)
     .sort((a, b) => a.date.localeCompare(b.date));
@@ -465,7 +419,7 @@ export function getNextCalendarEvent(
   const seasonEndDate = `${y2}-06-30`;
 
   // Key transfer & seasonal calendar milestones so July/Aug/Jan windows are interactive
-  const milestones: Array<{ date: string; label: string }> = [
+  const milestones = [
     { date: `${y1}-07-08`, label: 'Transfer Week 2' },
     { date: `${y1}-07-15`, label: 'Pre-Season Camp' },
     { date: `${y1}-07-24`, label: 'Summer Window Midpoint' },
@@ -510,7 +464,7 @@ export function getNextCalendarEvent(
   };
 }
 
-export function getMonthTitle(dateStr: string): string {
+export function getMonthTitle(dateStr) {
   const [y, m] = dateStr.split('-').map(Number);
   return `${MONTH_FULL[(m || 1) - 1]} ${y}`;
 }
@@ -540,14 +494,7 @@ const MONTH_UPPER_SHORT = [
   'DEC',
 ];
 
-export interface SeasonMonthTab {
-  year: number;
-  month: number; // 1..12
-  label: string;
-  key: string; // YYYY-MM
-}
-
-export function getSeasonMonths(seasonStartYear: number): SeasonMonthTab[] {
+export function getSeasonMonths(seasonStartYear) {
   const months = [7, 8, 9, 10, 11, 12, 1, 2, 3, 4, 5, 6];
   return months.map((m) => {
     const year = m >= 7 ? seasonStartYear : seasonStartYear + 1;
@@ -560,21 +507,14 @@ export function getSeasonMonths(seasonStartYear: number): SeasonMonthTab[] {
   });
 }
 
-export interface MonthGridCell {
-  date: string;
-  dayNumber: number;
-  inMonth: boolean;
-  weekdayIndex: number; // 0 = Sun .. 6 = Sat
-}
-
-export function getMonthGridCells(year: number, month: number): MonthGridCell[] {
+export function getMonthGridCells(year, month) {
   const firstOfMonth = new Date(Date.UTC(year, month - 1, 1));
   const startWeekday = firstOfMonth.getUTCDay(); // 0=Sun..6=Sat
   const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
   const totalCells = startWeekday + daysInMonth > 35 ? 42 : 35;
 
   const startDate = new Date(Date.UTC(year, month - 1, 1 - startWeekday));
-  const cells: MonthGridCell[] = [];
+  const cells = [];
 
   for (let i = 0; i < totalCells; i++) {
     const dt = new Date(startDate.getTime());
@@ -591,10 +531,7 @@ export function getMonthGridCells(year: number, month: number): MonthGridCell[] 
   return cells;
 }
 
-export function formatInspectorDateHeader(dateStr: string): {
-  topLine: string;
-  yearLine: string;
-} {
+export function formatInspectorDateHeader(dateStr) {
   const dt = parseIsoUtc(dateStr);
   const weekday = WEEKDAY_FULL[dt.getUTCDay()] ?? 'MONDAY';
   const monthAbbr = MONTH_UPPER_SHORT[dt.getUTCMonth()] ?? 'JUL';
@@ -606,18 +543,12 @@ export function formatInspectorDateHeader(dateStr: string): {
   };
 }
 
-export function isTransferDeadlineDay(dateStr: string): boolean {
+export function isTransferDeadlineDay(dateStr) {
   const [, m, d] = dateStr.split('-').map(Number);
   return (m === 8 && d === 31) || (m === 1 && d === 31);
 }
 
-export function buildAutoMonthTrainingSchedule(
-  year: number,
-  month: number,
-  currentDate: string,
-  fixtures: CalendarFixture[],
-  existing: Record<string, TrainingFocus>
-): Record<string, TrainingFocus> {
+export function buildAutoMonthTrainingSchedule(year, month, currentDate, fixtures, existing) {
   const next = { ...existing };
   const matchDateSet = new Set(fixtures.map((f) => f.date));
   const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();

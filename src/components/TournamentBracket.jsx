@@ -19,16 +19,6 @@ import {
 } from 'lucide-react';
 import { UCL_CLUBS } from '../data/players';
 import {
-  CalendarFixture,
-  CampaignPhase,
-  CompetitionType,
-  KnockoutRound,
-  KnockoutTie,
-  LeagueScheduleMatch,
-  LeagueStandingRow,
-  TrainingFocus,
-} from '../types/game';
-import {
   formatInspectorDateHeader,
   getMonthGridCells,
   getNextCalendarEvent,
@@ -40,59 +30,18 @@ import {
 import { getRoundLabel, getTieAggregate, sortLeagueStandings } from '../utils/matchEngine';
 import { BarcaCrest } from './BarcaCrest';
 
-interface TournamentBracketProps {
-  seasonStartYear: number;
-  currentDate: string;
-  calendarFixtures: CalendarFixture[];
-  trainingSchedule: Record<string, TrainingFocus>;
-  lastTrainingReport: string | null;
-  laLigaPlayed: number;
-  laLigaWon: number;
-  laLigaDrawn: number;
-  laLigaLost: number;
-  laLigaPoints: number;
-  cupsWon: number;
-  uclTitlesWon: number;
-  campaignPhase: CampaignPhase;
-  currentMatchday: number;
-  leagueStandings: LeagueStandingRow[];
-  leagueSchedule: LeagueScheduleMatch[];
-  ties: KnockoutTie[];
-  currentRound: KnockoutRound;
-  campaignStatus: 'ACTIVE' | 'CHAMPION' | 'ELIMINATED';
-  barcaOvr: number;
-  onAdvanceCalendar: () => void;
-  onAdvanceOneDay: () => void;
-  onAdvanceToDate: (date: string) => void;
-  onSetTrainingForDate: (date: string, focus: TrainingFocus | null) => void;
-  onAutoScheduleMonth: (year: number, month: number) => void;
-  onClearMonthTraining: (year: number, month: number) => void;
-  onStartNewSeason: () => void;
-  onGoToMatchday: () => void;
-}
-
-const ROUNDS_ORDER: KnockoutRound[] = ['R16', 'QF', 'SF', 'FINAL'];
+const ROUNDS_ORDER = ['R16', 'QF', 'SF', 'FINAL'];
 
 const WEEKDAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
 
-const COMP_LABEL: Record<CompetitionType, { name: string; short: string; colorClass: string }> = {
+const COMP_LABEL = {
   UCL: { name: 'Champions League', short: 'UCL', colorClass: 'text-cyan-300' },
   LA_LIGA: { name: 'La Liga', short: 'LIGA', colorClass: 'text-[#F3D26A]' },
   COPA_DEL_REY: { name: 'Copa del Rey', short: 'COPA', colorClass: 'text-emerald-400' },
   SUPERCOPA: { name: 'Supercopa de España', short: 'SC', colorClass: 'text-amber-300' },
 };
 
-const TRAINING_META: Record<
-  TrainingFocus,
-  {
-    label: string;
-    short: string;
-    effect: string;
-    colorClass: string;
-    bgClass: string;
-    icon: React.ReactNode;
-  }
-> = {
+const TRAINING_META = {
   sharpness: {
     label: 'Sharpness & Finishing',
     short: 'Sharpness',
@@ -127,7 +76,7 @@ const TRAINING_META: Record<
   },
 };
 
-export const TournamentBracket: React.FC<TournamentBracketProps> = ({
+export const TournamentBracket = ({
   seasonStartYear,
   currentDate,
   calendarFixtures,
@@ -158,15 +107,15 @@ export const TournamentBracket: React.FC<TournamentBracketProps> = ({
   onGoToMatchday,
 }) => {
   const [trophyImgError, setTrophyImgError] = useState(false);
-  const [viewMode, setViewMode] = useState<'calendar' | 'league' | 'knockout'>('calendar');
+  const [viewMode, setViewMode] = useState('calendar');
 
   const seasonMonths = useMemo(() => getSeasonMonths(seasonStartYear), [seasonStartYear]);
   const [curYear, curMonth] = currentDate.split('-').map(Number);
 
-  const [selectedMonthKey, setSelectedMonthKey] = useState<string>(
+  const [selectedMonthKey, setSelectedMonthKey] = useState(
     `${curYear}-${String(curMonth).padStart(2, '0')}`
   );
-  const [selectedDate, setSelectedDate] = useState<string>(currentDate);
+  const [selectedDate, setSelectedDate] = useState(currentDate);
 
   // Sync month tab & selected date automatically if currentDate moves into a new month or season
   useEffect(() => {
@@ -188,7 +137,7 @@ export const TournamentBracket: React.FC<TournamentBracketProps> = ({
   );
 
   const fixtureByDate = useMemo(() => {
-    const map = new Map<string, CalendarFixture>();
+    const map = new Map();
     calendarFixtures.forEach((f) => map.set(f.date, f));
     return map;
   }, [calendarFixtures]);
@@ -217,7 +166,7 @@ export const TournamentBracket: React.FC<TournamentBracketProps> = ({
 
   const activeMonthIdx = seasonMonths.findIndex((m) => m.key === activeMonthObj.key);
 
-  const handleStepMonth = (delta: number) => {
+  const handleStepMonth = (delta) => {
     const nextIdx = activeMonthIdx + delta;
     if (nextIdx >= 0 && nextIdx < seasonMonths.length) {
       const target = seasonMonths[nextIdx];
@@ -230,11 +179,7 @@ export const TournamentBracket: React.FC<TournamentBracketProps> = ({
     }
   };
 
-  const renderTieCard = (
-    tie: KnockoutTie | undefined,
-    round: KnockoutRound,
-    placeholderIndex: number
-  ) => {
+  const renderTieCard = (tie, round, placeholderIndex) => {
     if (!tie) {
       return (
         <div
@@ -523,7 +468,7 @@ export const TournamentBracket: React.FC<TournamentBracketProps> = ({
 
             {/* MAIN EA FC SPLIT: Left Day Inspector + Right 7-Column Calendar Grid */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-              {/* LEFT SIDEBAR INSPECTOR (Matches EA FC screenshot left column) */}
+              {/* LEFT SIDEBAR INSPECTOR */}
               <div className="lg:col-span-4 xl:col-span-3 flex flex-col justify-between gap-6 px-2 py-2 text-center">
                 {/* Top: Date + Competition/Event + Crest */}
                 <div className="space-y-4">
@@ -643,29 +588,27 @@ export const TournamentBracket: React.FC<TournamentBracketProps> = ({
                         )}
                       </div>
                       <div className="grid grid-cols-2 gap-1.5">
-                        {(['sharpness', 'tactical', 'recovery', 'youth'] as TrainingFocus[]).map(
-                          (focus) => {
-                            const meta = TRAINING_META[focus];
-                            const active = selectedTraining === focus;
-                            return (
-                              <button
-                                key={focus}
-                                type="button"
-                                onClick={() =>
-                                  onSetTrainingForDate(selectedDate, active ? null : focus)
-                                }
-                                className={`flex items-center gap-1.5 px-2.5 py-2 rounded-md border text-xs font-semibold transition-colors whitespace-nowrap ${
-                                  active
-                                    ? `${meta.bgClass} text-white`
-                                    : 'bg-black/25 border-white/10 text-slate-300 hover:bg-white/10'
-                                }`}
-                              >
-                                {meta.icon}
-                                <span className="truncate">{meta.short}</span>
-                              </button>
-                            );
-                          }
-                        )}
+                        {['sharpness', 'tactical', 'recovery', 'youth'].map((focus) => {
+                          const meta = TRAINING_META[focus];
+                          const active = selectedTraining === focus;
+                          return (
+                            <button
+                              key={focus}
+                              type="button"
+                              onClick={() =>
+                                onSetTrainingForDate(selectedDate, active ? null : focus)
+                              }
+                              className={`flex items-center gap-1.5 px-2.5 py-2 rounded-md border text-xs font-semibold transition-colors whitespace-nowrap ${
+                                active
+                                  ? `${meta.bgClass} text-white`
+                                  : 'bg-black/25 border-white/10 text-slate-300 hover:bg-white/10'
+                              }`}
+                            >
+                              {meta.icon}
+                              <span className="truncate">{meta.short}</span>
+                            </button>
+                          );
+                        })}
                       </div>
                     </div>
                   )}
@@ -731,7 +674,7 @@ export const TournamentBracket: React.FC<TournamentBracketProps> = ({
                   </div>
                 </div>
 
-                {/* Bottom Transfer Window Countdown Block (Matches screenshot bottom-left) */}
+                {/* Bottom Transfer Window Countdown Block */}
                 <div className="pt-5 border-t border-white/15 space-y-1">
                   <p
                     className={`text-sm font-semibold ${

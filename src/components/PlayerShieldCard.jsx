@@ -1,31 +1,7 @@
 import React from 'react';
-import { PlayerCard, Position, RarityTier, RoleAffinity } from '../types/game';
 import { BarcaCrest } from './BarcaCrest';
 
-interface PlayerShieldCardProps {
-  player: PlayerCard;
-  size?: 'pitch' | 'md' | 'lg';
-  selected?: boolean;
-  chemistryScore?: number; // 0..3 when on pitch
-  slotFit?: 'exact' | 'secondary' | 'out';
-  activeSlotLabel?: Position;
-  effectiveOvr?: number;
-  ovrBonus?: number;
-  fitness?: number;
-  roleAffinity?: RoleAffinity;
-  onClick?: () => void;
-  className?: string;
-}
-
-const RARITY_STYLES: Record<
-  RarityTier,
-  {
-    outerBg: string;
-    border: string;
-    accentText: string;
-    tierLabel: string;
-  }
-> = {
+const RARITY_STYLES = {
   base: {
     outerBg: 'from-[#1B263B] via-[#0F172A] to-[#0A0F1F]',
     border: 'border-[#D4AF37]/55',
@@ -52,7 +28,7 @@ const RARITY_STYLES: Record<
   },
 };
 
-export const PlayerShieldCard: React.FC<PlayerShieldCardProps> = ({
+export const PlayerShieldCard = ({
   player,
   size = 'md',
   selected = false,

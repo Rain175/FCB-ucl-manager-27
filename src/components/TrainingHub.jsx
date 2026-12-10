@@ -9,30 +9,9 @@ import {
   CalendarDays,
   Wand2,
 } from 'lucide-react';
-import { PlayerCard, PlayerProgression, TrainingFocus } from '../types/game';
 import { formatShortMonthDay, getMonthTitle } from '../utils/calendar';
 
-interface TrainingHubProps {
-  clubRoster: PlayerCard[];
-  startingXIIds: string[];
-  progression: Record<string, PlayerProgression>;
-  trainingCompletedThisWeek: boolean;
-  lastTrainingReport: string | null;
-  currentStageLabel: string;
-  currentDate: string;
-  trainingSchedule: Record<string, TrainingFocus>;
-  onRunTraining: (focus: TrainingFocus) => void;
-  onAutoScheduleMonth: (year: number, month: number) => void;
-  onOpenCalendar: () => void;
-}
-
-const TRAINING_SESSIONS: Array<{
-  id: TrainingFocus;
-  title: string;
-  subtitle: string;
-  effects: string;
-  icon: React.ReactNode;
-}> = [
+const TRAINING_SESSIONS = [
   {
     id: 'sharpness',
     title: 'Sharpness & Finishing Drills',
@@ -63,7 +42,7 @@ const TRAINING_SESSIONS: Array<{
   },
 ];
 
-export const TrainingHub: React.FC<TrainingHubProps> = ({
+export const TrainingHub = ({
   clubRoster,
   startingXIIds,
   progression,
@@ -90,7 +69,7 @@ export const TrainingHub: React.FC<TrainingHubProps> = ({
     .filter(([d]) => d.startsWith(monthPrefix) && d >= currentDate)
     .sort(([a], [b]) => a.localeCompare(b));
 
-  const focusShortLabel: Record<TrainingFocus, string> = {
+  const focusShortLabel = {
     sharpness: 'Sharpness',
     tactical: 'Tactical',
     recovery: 'Recovery',
