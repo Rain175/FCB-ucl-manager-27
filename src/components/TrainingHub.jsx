@@ -43,6 +43,9 @@ const TRAINING_SESSIONS = [
 ];
 
 export const TrainingHub = ({
+  isPlayerCareer = false,
+  proPlayerId,
+  proProfile,
   clubRoster,
   startingXIIds,
   progression,
@@ -57,6 +60,10 @@ export const TrainingHub = ({
 }) => {
   const xiSet = new Set(startingXIIds);
   const sortedRoster = [...clubRoster].sort((a, b) => {
+    if (isPlayerCareer && proPlayerId) {
+      if (a.id === proPlayerId) return -1;
+      if (b.id === proPlayerId) return 1;
+    }
     const aStart = xiSet.has(a.id) ? 0 : 1;
     const bStart = xiSet.has(b.id) ? 0 : 1;
     if (aStart !== bStart) return aStart - bStart;
@@ -76,16 +83,28 @@ export const TrainingHub = ({
     youth: 'La Masia Youth',
   };
 
+  const proEffectsMap = {
+    sharpness: '+32 Skill XP · +3 Sharp · +1% Trust · -5 Fit',
+    tactical: '+28 Skill XP · +2 Sharp · +2% Trust · -4 Fit',
+    recovery: '+15 Skill XP · +9 Fitness · -2 Sharp',
+    youth: '+44 Skill XP · +2 Sharp · +1% Trust · -4 Fit',
+  };
+
   return (
     <section className="max-w-[1440px] mx-auto px-4 sm:px-6 py-6 space-y-6">
       {/* Header */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-[var(--font-display)] text-2xl sm:text-3xl font-bold tracking-tight text-white">
-            Training & Player Development
+            {isPlayerCareer
+              ? 'La Masia Solo Training & Skill XP'
+              : 'Training & Player Development'}
           </h1>
           <p className="text-sm text-slate-400 mt-0.5">
-            {currentStageLabel} · Run immediate drills or schedule monthly sessions on your calendar to build Fitness, Sharpness, and +1 OVR growth
+            {currentStageLabel} ·{' '}
+            {isPlayerCareer
+              ? `Build Skill XP (${proProfile?.skillXp ?? 0}/100 to next Skill Point), Sharpness & Manager Trust`
+              : 'Run immediate drills or schedule monthly sessions on your calendar to build Fitness, Sharpness, and +1 OVR growth'}
           </p>
         </div>
 
@@ -165,7 +184,7 @@ export const TrainingHub = ({
               </h2>
               <p className="text-xs text-slate-300 mt-1 leading-relaxed">{session.subtitle}</p>
               <p className="text-[11px] font-[var(--font-mono)] text-cyan-300 mt-2.5">
-                {session.effects}
+                {isPlayerCareer ? proEffectsMap[session.id] : session.effects}
               </p>
             </div>
 
@@ -219,6 +238,7 @@ export const TrainingHub = ({
                   form: 'Steady',
                 };
                 const isStarter = xiSet.has(player.id);
+                const isProRow = isPlayerCareer && player.id === proPlayerId;
                 const fitColor =
                   prog.fitness >= 78
                     ? 'bg-emerald-400'
@@ -241,12 +261,22 @@ export const TrainingHub = ({
                     : 'text-slate-300';
 
                 return (
-                  <tr key={player.id} className="hover:bg-white/[0.02]">
+                  <tr
+                    key={player.id}
+                    className={isProRow ? 'bg-[#004D98]/25' : 'hover:bg-white/[0.02]'}
+                  >
                     <td className="py-2.5 px-4">
                       <div className="flex items-center gap-2">
                         <span aria-hidden="true">{player.nationalityFlag}</span>
                         <div>
-                          <p className="font-semibold text-white">{player.name}</p>
+                          <p className="font-semibold text-white">
+                            {player.name}
+                            {isProRow && (
+                              <span className="ml-2 text-[10px] font-[var(--font-mono)] font-bold text-cyan-300">
+                                YOU
+                              </span>
+                            )}
+                          </p>
                           <p className="text-[11px] text-slate-400">
                             {isStarter ? 'Starting XI' : 'Reserve'} · Age {player.age}
                           </p>

@@ -45,6 +45,10 @@ const POSITION_FILTERS = [
 ];
 
 export const SquadBuilder = ({
+  isPlayerCareer = false,
+  proPlayerId,
+  proMatchSelection,
+  proProfile,
   clubRoster,
   startingXI,
   startingXIIds,
@@ -82,7 +86,7 @@ export const SquadBuilder = ({
             (p) => p.position === posFilter || p.secondaryPositions.includes(posFilter)
           );
 
-    if (selectedSlot !== null) {
+    if (selectedSlot !== null && !isPlayerCareer) {
       const slot = formation.slots[selectedSlot];
       return [...filtered].sort((a, b) => {
         const fitRank = { exact: 0, secondary: 1, out: 2 };
@@ -93,12 +97,17 @@ export const SquadBuilder = ({
         return bOvr - aOvr;
       });
     }
-    return [...filtered].sort(
-      (a, b) => b.ovr + (progression[b.id]?.ovrBonus ?? 0) - (a.ovr + (progression[a.id]?.ovrBonus ?? 0))
-    );
-  }, [clubRoster, startingXIIds, posFilter, selectedSlot, formation, progression]);
+    return [...filtered].sort((a, b) => {
+      if (isPlayerCareer && proPlayerId) {
+        if (a.id === proPlayerId) return -1;
+        if (b.id === proPlayerId) return 1;
+      }
+      return b.ovr + (progression[b.id]?.ovrBonus ?? 0) - (a.ovr + (progression[a.id]?.ovrBonus ?? 0));
+    });
+  }, [clubRoster, startingXIIds, posFilter, selectedSlot, formation, progression, isPlayerCareer, proPlayerId]);
 
   const handlePitchCardClick = (slotIndex) => {
+    if (isPlayerCareer) return;
     if (selectedSlot === null) {
       setSelectedSlot(slotIndex);
       return;
@@ -120,7 +129,7 @@ export const SquadBuilder = ({
       <div className="flex flex-wrap items-end justify-between gap-4 mb-5">
         <div>
           <h1 className="font-[var(--font-display)] text-2xl sm:text-3xl font-bold tracking-tight text-white">
-            Squad Builder & FC IQ Tactics
+            {isPlayerCareer ? 'Barcelona First-Team Standing & XI' : 'Squad Builder & FC IQ Tactics'}
           </h1>
           <p className="text-sm text-slate-400 mt-0.5">
             {formation.name} · {formation.description}
@@ -162,35 +171,61 @@ export const SquadBuilder = ({
         </div>
       </div>
 
-      {/* Formation Switcher Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-          {Object.keys(FORMATIONS).map((fId) => {
-            const f = FORMATIONS[fId];
-            const active = formationId === fId;
-            return (
-              <button
-                key={fId}
-                type="button"
-                onClick={() => {
-                  setSelectedSlot(null);
-                  onChangeFormation(fId);
-                }}
-                className={`px-3.5 py-2 text-xs font-semibold rounded-lg whitespace-nowrap shrink-0 transition-colors ${
-                  active
-                    ? 'bg-[#004D98] text-white border border-cyan-400/50'
-                    : 'bg-[#0F172A] text-slate-300 hover:text-white border border-white/10'
-                }`}
-              >
-                {f.shortLabel}
-              </button>
-            );
-          })}
+      {/* Player Career Selection Notice OR Formation Switcher */}
+      {isPlayerCareer ? (
+        <div className="mb-4 rounded-xl border border-cyan-400/35 bg-[#0A1628] px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+          <div>
+            <span className="font-semibold text-white">Coach&apos;s Selection for Next Fixture: </span>
+            <span
+              className={`font-semibold ${
+                proMatchSelection === 'STARTER'
+                  ? 'text-emerald-400'
+                  : proMatchSelection === 'BENCH_SUB'
+                  ? 'text-cyan-300'
+                  : 'text-amber-300'
+              }`}
+            >
+              {proMatchSelection === 'STARTER'
+                ? 'Starting XI'
+                : proMatchSelection === 'BENCH_SUB'
+                ? 'Bench (60\' Cameo Sub)'
+                : 'Reserves'}
+            </span>
+          </div>
+          <span className="text-xs text-slate-300 font-[var(--font-mono)]">
+            Trust {proProfile?.jobSecurity ?? 46}% ({proProfile?.squadStatus ?? 'Prospect'}) · 80%+ locks Starting XI
+          </span>
         </div>
-        <p className="text-xs text-slate-400">
-          Click a player on the pitch to swap or tune their FC IQ Role
-        </p>
-      </div>
+      ) : (
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+            {Object.keys(FORMATIONS).map((fId) => {
+              const f = FORMATIONS[fId];
+              const active = formationId === fId;
+              return (
+                <button
+                  key={fId}
+                  type="button"
+                  onClick={() => {
+                    setSelectedSlot(null);
+                    onChangeFormation(fId);
+                  }}
+                  className={`px-3.5 py-2 text-xs font-semibold rounded-lg whitespace-nowrap shrink-0 transition-colors ${
+                    active
+                      ? 'bg-[#004D98] text-white border border-cyan-400/50'
+                      : 'bg-[#0F172A] text-slate-300 hover:text-white border border-white/10'
+                  }`}
+                >
+                  {f.shortLabel}
+                </button>
+              );
+            })}
+          </div>
+          <p className="text-xs text-slate-400">
+            Click a player on the pitch to swap or tune their FC IQ Role
+          </p>
+        </div>
+      )}
 
       {/* Tactical Split View */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -246,6 +281,7 @@ export const SquadBuilder = ({
               const assignedRole = slotRoles[idx] ?? slot.defaultRole;
               const roleAffinity = getRoleAffinity(player, slot, assignedRole);
               const effOvr = getEffectivePlayerOvr(player, slot, activeBoosts, prog, assignedRole);
+              const isProCard = isPlayerCareer && player.id === proPlayerId;
 
               return (
                 <div
@@ -260,7 +296,7 @@ export const SquadBuilder = ({
                   <PlayerShieldCard
                     player={player}
                     size="pitch"
-                    selected={selectedSlot === idx}
+                    selected={selectedSlot === idx || isProCard}
                     chemistryScore={metrics.slotChemistry[idx]}
                     slotFit={fit}
                     activeSlotLabel={slot.label}
@@ -268,7 +304,7 @@ export const SquadBuilder = ({
                     ovrBonus={prog?.ovrBonus ?? 0}
                     fitness={prog?.fitness ?? 95}
                     roleAffinity={roleAffinity}
-                    onClick={() => handlePitchCardClick(idx)}
+                    onClick={isPlayerCareer ? undefined : () => handlePitchCardClick(idx)}
                   />
                 </div>
               );
@@ -359,7 +395,9 @@ export const SquadBuilder = ({
                 </div>
               ) : (
                 <p className="text-xs text-slate-400">
-                  Click any starter on the pitch first, then swap with a fresh reserve player below.
+                  {isPlayerCareer
+                    ? 'Reserves & matchday substitutes selected by the head coach.'
+                    : 'Click any starter on the pitch first, then swap with a fresh reserve player below.'}
                 </p>
               )}
 
@@ -387,6 +425,7 @@ export const SquadBuilder = ({
                   const dispOvr = player.ovr + (prog?.ovrBonus ?? 0);
                   const fitPct = prog?.fitness ?? 95;
                   const sharp = prog?.sharpness ?? 75;
+                  const injuredLeft = prog?.injuredMatchesLeft ?? 0;
                   const rarityColor =
                     player.rarity === 'legend'
                       ? 'text-[#FDE68A]'
@@ -412,6 +451,16 @@ export const SquadBuilder = ({
                           <p className="text-sm font-semibold text-white truncate">
                             <span className="mr-1.5" aria-hidden="true">{player.nationalityFlag}</span>
                             {player.name}
+                            {isPlayerCareer && player.id === proPlayerId && (
+                              <span className="ml-2 text-[10px] font-[var(--font-mono)] font-bold text-cyan-300">
+                                YOU
+                              </span>
+                            )}
+                            {injuredLeft > 0 && (
+                              <span className="ml-2 text-[10px] font-[var(--font-mono)] font-bold text-rose-400">
+                                INJURED · {injuredLeft}M
+                              </span>
+                            )}
                           </p>
                           <p className="text-xs text-slate-400 font-[var(--font-mono)] tabular-nums truncate">
                             FIT {fitPct}% · SHP {sharp} · PAC {player.stats.pac} · PAS {player.stats.pas}
@@ -436,23 +485,27 @@ export const SquadBuilder = ({
                         </div>
                       </div>
 
-                      <button
-                        type="button"
-                        disabled={selectedSlot === null}
-                        onClick={() => {
-                          if (selectedSlot !== null) {
-                            onSwapSlotWithPlayer(selectedSlot, player.id);
-                            setSelectedSlot(null);
-                          }
-                        }}
-                        className={`px-3 py-2 text-xs font-semibold rounded-lg whitespace-nowrap shrink-0 transition-colors ${
-                          selectedSlot !== null
-                            ? 'bg-[#004D98] hover:bg-[#005BB5] text-white'
-                            : 'bg-white/5 text-slate-500 cursor-not-allowed'
-                        }`}
-                      >
-                        {selectedSlot !== null ? 'Swap In' : 'Pick Slot'}
-                      </button>
+                      {!isPlayerCareer && (
+                        <button
+                          type="button"
+                          disabled={selectedSlot === null || injuredLeft > 0}
+                          onClick={() => {
+                            if (selectedSlot !== null && injuredLeft <= 0) {
+                              onSwapSlotWithPlayer(selectedSlot, player.id);
+                              setSelectedSlot(null);
+                            }
+                          }}
+                          className={`px-3 py-2 text-xs font-semibold rounded-lg whitespace-nowrap shrink-0 transition-colors ${
+                            injuredLeft > 0
+                              ? 'bg-rose-950/50 text-rose-400 cursor-not-allowed'
+                              : selectedSlot !== null
+                              ? 'bg-[#004D98] hover:bg-[#005BB5] text-white'
+                              : 'bg-white/5 text-slate-500 cursor-not-allowed'
+                          }`}
+                        >
+                          {injuredLeft > 0 ? 'Injured' : selectedSlot !== null ? 'Swap In' : 'Pick Slot'}
+                        </button>
+                      )}
                     </div>
                   );
                 })}
@@ -501,9 +554,10 @@ export const SquadBuilder = ({
 
                       <select
                         value={currentRole}
+                        disabled={isPlayerCareer}
                         onChange={(e) => onChangeSlotRole(idx, e.target.value)}
                         aria-label={`FC IQ Role for ${player.shortName}`}
-                        className="bg-[#0A1022] border border-white/15 rounded-lg px-2.5 py-1.5 text-xs text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+                        className="bg-[#0A1022] border border-white/15 rounded-lg px-2.5 py-1.5 text-xs text-white disabled:opacity-65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
                       >
                         {slot.availableRoles.map((roleOpt) => {
                           const optAff = getRoleAffinity(player, slot, roleOpt);
@@ -524,7 +578,9 @@ export const SquadBuilder = ({
           {drawerTab === 'tactics' && (
             <div className="p-4 flex flex-col gap-3">
               <p className="text-xs text-slate-400">
-                Choose Barcelona’s tactical identity. Changes affect possession share, chance creation, and defensive solidity during Matchday.
+                {isPlayerCareer
+                  ? 'Head coach tactical setup for Barcelona’s upcoming matchday.'
+                  : 'Choose Barcelona’s tactical identity. Changes affect possession share, chance creation, and defensive solidity during Matchday.'}
               </p>
 
               <div className="flex flex-col gap-2.5">
@@ -534,12 +590,13 @@ export const SquadBuilder = ({
                     <button
                       key={opt.id}
                       type="button"
+                      disabled={isPlayerCareer}
                       onClick={() => onChangeMentality(opt.id)}
                       className={`text-left p-3.5 rounded-lg border transition-colors ${
                         active
                           ? 'bg-[#004D98]/25 border-cyan-400/60'
                           : 'bg-[#0A1022] border-white/10 hover:border-white/25'
-                      }`}
+                      } ${isPlayerCareer ? 'cursor-default' : ''}`}
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-sm font-semibold text-white">{opt.title}</span>
@@ -559,7 +616,9 @@ export const SquadBuilder = ({
           {drawerTab === 'boosts' && (
             <div className="p-4 flex flex-col gap-3">
               <p className="text-xs text-slate-400">
-                Equip up to <strong className="text-white">2 Matchday Boost cards</strong> before kickoff to sharpen team chemistry or key attributes.
+                {isPlayerCareer
+                  ? 'Equipped matchday squad boosts.'
+                  : <>Equip up to <strong className="text-white">2 Matchday Boost cards</strong> before kickoff to sharpen team chemistry or key attributes.</>}
               </p>
 
               <div className="flex flex-col gap-2.5">
@@ -570,7 +629,7 @@ export const SquadBuilder = ({
                     <button
                       key={boost.id}
                       type="button"
-                      disabled={maxReached}
+                      disabled={isPlayerCareer || maxReached}
                       onClick={() => onToggleBoost(boost.id)}
                       className={`text-left p-3.5 rounded-lg border transition-colors ${
                         isEquipped
@@ -588,7 +647,13 @@ export const SquadBuilder = ({
                       </div>
                       <p className="text-xs text-slate-300 mt-1">{boost.description}</p>
                       <p className="text-[11px] text-slate-400 mt-1.5">
-                        {isEquipped ? 'Equipped for next match · Click to remove' : 'Click to equip'}
+                        {isEquipped
+                          ? isPlayerCareer
+                            ? 'Active for next match'
+                            : 'Equipped for next match · Click to remove'
+                          : isPlayerCareer
+                          ? 'Not equipped'
+                          : 'Click to equip'}
                       </p>
                     </button>
                   );

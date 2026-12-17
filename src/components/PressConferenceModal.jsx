@@ -85,10 +85,12 @@ export const CampaignOutcomeBanner = ({
   losses,
   goalsScored,
   goalsConceded,
+  playerCareerUnlockedNotice = false,
   onResetCareer,
   onDismiss,
 }) => {
   const isChamp = status === 'CHAMPION';
+  const isSacked = status === 'SACKED';
 
   return (
     <div
@@ -96,7 +98,11 @@ export const CampaignOutcomeBanner = ({
       role="dialog"
       aria-modal="true"
     >
-      <div className="w-full max-w-lg rounded-xl border border-[#D4AF37]/60 bg-[#0A1022] p-6 text-center shadow-2xl space-y-5">
+      <div
+        className={`w-full max-w-lg rounded-xl border bg-[#0A1022] p-6 text-center shadow-2xl space-y-5 ${
+          isSacked ? 'border-rose-500/60' : 'border-[#D4AF37]/60'
+        }`}
+      >
         <div className="flex items-center justify-center gap-3">
           <BarcaCrest className="w-12 h-12" />
           {isChamp && <Trophy className="w-12 h-12 text-[#FDE68A]" />}
@@ -104,13 +110,24 @@ export const CampaignOutcomeBanner = ({
 
         <div>
           <h2 className="font-[var(--font-display)] text-3xl font-extrabold text-white">
-            {isChamp ? 'CHAMPIONS OF EUROPE!' : 'Eliminated from the Champions League'}
+            {isSacked
+              ? 'Dismissed by the Board'
+              : isChamp
+              ? 'CHAMPIONS OF EUROPE!'
+              : 'Eliminated from the Champions League'}
           </h2>
-          <p className="text-sm text-slate-300 mt-1.5">
-            {isChamp
+          <p className="text-sm text-slate-300 mt-1.5 leading-relaxed">
+            {isSacked
+              ? 'Board Confidence fell below the dismissal threshold. Your tenure at Camp Nou has ended—start a fresh Manager run to conquer Europe and unlock Player Career.'
+              : isChamp
               ? 'Camp Nou erupts! FC Barcelona lifted the UEFA Champions League trophy. Finish the domestic season or roll over to the next campaign.'
-              : 'Your Champions League run came to an end this season. Complete your La Liga & Cup fixtures or advance to next season.'}
+              : 'Your Champions League run came to an end this season. Complete your La Liga & Cup fixtures until June 30 to complete the full Manager run.'}
           </p>
+          {playerCareerUnlockedNotice && !isSacked && (
+            <p className="mt-3 text-xs font-semibold text-emerald-400">
+              Full Manager Career Milestone Achieved · La Masia Player Career is now unlocked in Career Slots!
+            </p>
+          )}
         </div>
 
         <div className="grid grid-cols-3 gap-3 py-3 border-y border-white/10 font-[var(--font-mono)] tabular-nums text-xs">
@@ -131,20 +148,24 @@ export const CampaignOutcomeBanner = ({
         </div>
 
         <div className="flex flex-wrap items-center justify-center gap-3">
-          <button
-            type="button"
-            onClick={onDismiss}
-            className="px-5 py-2.5 rounded-lg bg-[#004D98] hover:bg-[#005BB5] text-white text-sm font-semibold"
-          >
-            Continue Season
-          </button>
+          {!isSacked && (
+            <button
+              type="button"
+              onClick={onDismiss}
+              className="px-5 py-2.5 rounded-lg bg-[#004D98] hover:bg-[#005BB5] text-white text-sm font-semibold"
+            >
+              Continue Season
+            </button>
+          )}
           <button
             type="button"
             onClick={onResetCareer}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-sm font-semibold"
+            className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-white text-sm font-semibold ${
+              isSacked ? 'bg-rose-600 hover:bg-rose-500' : 'bg-white/10 hover:bg-white/20'
+            }`}
           >
             <RotateCcw className="w-4 h-4" />
-            New Career
+            {isSacked ? 'Start Fresh Career' : 'New Career'}
           </button>
         </div>
       </div>

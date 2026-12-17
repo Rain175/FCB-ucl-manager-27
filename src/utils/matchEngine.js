@@ -1,4 +1,5 @@
 import { UCL_CLUBS } from '../data/players';
+import { getDifficultyProfile } from './difficulty';
 
 export function createInitialLeaguePhase() {
   const allIds = Object.keys(UCL_CLUBS);
@@ -206,12 +207,17 @@ export function getTieAggregate(tie) {
   };
 }
 
-export function simulateSingleLegGoals(attackStrength, defenseStrength, isHome) {
-  const diff = (attackStrength - defenseStrength) * 0.036 + (isHome ? 0.25 : 0);
-  const expected = Math.max(0.42, Math.min(3.2, 1.32 + diff));
+export function simulateSingleLegGoals(
+  attackStrength,
+  defenseStrength,
+  isHome,
+  homeEdge = 0.22
+) {
+  const diff = (attackStrength - defenseStrength) * 0.044 + (isHome ? homeEdge : 0);
+  const expected = Math.max(0.45, Math.min(2.85, 1.12 + diff));
   let goals = 0;
   for (let i = 0; i < 6; i++) {
-    if (Math.random() < expected / 5.4) {
+    if (Math.random() < expected / 5.7) {
       goals++;
     }
   }
@@ -363,66 +369,101 @@ export function computeBarcaAttackDefenseModifiers(
   morale,
   avgStamina,
   activeShout,
-  fcIqBonusTotal = 0
+  fcIqBonusTotal = 0,
+  difficulty = 70
 ) {
-  const chemBonus = (chemistry - 22) * 0.25;
-  const moraleBonus = (morale - 65) * 0.08;
-  const staminaFactor = avgStamina < 45 ? -3.5 : avgStamina < 65 ? -1.2 : 0.8;
-  const iqBoost = fcIqBonusTotal * 0.12;
+  const diffProf = getDifficultyProfile(difficulty);
+  const chemBonus = (chemistry - 27) * 0.14;
+  const moraleBonus = (morale - 72) * 0.06;
+  const staminaFactor = avgStamina < 45 ? -4.8 : avgStamina < 65 ? -2.2 : 0.3;
+  const iqBoost = fcIqBonusTotal * 0.07;
+  const difficultyPenalty = diffProf.oppRatingDelta * 0.85;
 
-  let attMod = teamOvr + chemBonus + moraleBonus + staminaFactor + iqBoost;
-  let defMod = teamOvr + chemBonus + moraleBonus + staminaFactor + iqBoost;
-  let possessionBias = 54;
+  let attMod = teamOvr + chemBonus + moraleBonus + staminaFactor + iqBoost - difficultyPenalty;
+  let defMod = teamOvr + chemBonus + moraleBonus + staminaFactor + iqBoost - difficultyPenalty;
+  let possessionBias = 51;
 
   if (mentality === 'tiki-taka') {
-    possessionBias = 63;
-    attMod += 1.5;
+    possessionBias = 59;
+    attMod += 1.0;
     defMod += 0.5;
   } else if (mentality === 'gegenpress') {
-    possessionBias = 56;
-    attMod += 3.2;
-    defMod -= 1.4;
+    possessionBias = 54;
+    attMod += 2.3;
+    defMod -= 2.1;
   } else if (mentality === 'park-the-bus') {
-    possessionBias = 40;
-    attMod -= 2.0;
-    defMod += 4.2;
+    possessionBias = 39;
+    attMod -= 2.4;
+    defMod += 3.6;
   }
 
   for (const boost of boosts) {
-    if (boost.pacBonus) attMod += 1.3;
-    if (boost.shoBonus) attMod += 1.5;
+    if (boost.pacBonus) attMod += 0.7;
+    if (boost.shoBonus) attMod += 0.9;
     if (boost.pasBonus) {
-      attMod += 1.0;
-      possessionBias += 3;
+      attMod += 0.6;
+      possessionBias += 2;
     }
-    if (boost.defBonus) defMod += 2.2;
+    if (boost.defBonus) defMod += 1.1;
   }
 
   if (activeShout === 'encourage') {
-    attMod += 1.2;
-    defMod += 1.2;
+    attMod += 0.8;
+    defMod += 0.8;
   } else if (activeShout === 'demand-more') {
-    attMod += 2.0;
-    defMod += 1.0;
+    attMod += 1.3;
+    defMod += 0.6;
   } else if (activeShout === 'all-out-attack') {
-    attMod += 4.5;
-    defMod -= 2.8;
-    possessionBias += 5;
+    attMod += 3.2;
+    defMod -= 3.4;
+    possessionBias += 4;
   }
 
-  return { attMod, defMod, possessionBias: Math.max(32, Math.min(72, possessionBias)) };
+  return { attMod, defMod, possessionBias: Math.max(32, Math.min(69, possessionBias)) };
 }
 
-export function generateKeyHighlight(minute, side, lineup, opponent, progressionMap) {
+export function generateKeyHighlight(
+  minute,
+  side,
+  lineup,
+  opponent,
+  progressionMap,
+  difficulty = 70
+) {
+  const diffProf = getDifficultyProfile(difficulty);
   if (side === 'attack') {
     const actor = pickRandomAttacker(lineup);
     const partner = pickRandomAssister(lineup, actor.id);
     const sharp = progressionMap[actor.id]?.sharpness ?? 75;
-    const sharpBonus = sharp >= 82 ? 6 : sharp < 50 ? -6 : 0;
+    const sharpBonus = sharp >= 82 ? 5 : sharp < 55 ? -7 : 0;
 
-    const shoChance = Math.max(38, Math.min(82, Math.round(actor.stats.sho * 0.72 + sharpBonus - (opponent.ovr - 84))));
-    const pasChance = Math.max(42, Math.min(85, Math.round(partner.stats.pas * 0.75 + sharpBonus)));
-    const driChance = Math.max(40, Math.min(84, Math.round(actor.stats.dri * 0.72 + sharpBonus)));
+    const shoChance = Math.max(
+      28,
+      Math.min(
+        66,
+        Math.round(
+          actor.stats.sho * 0.58 + sharpBonus - (opponent.ovr - 78) + diffProf.highlightSuccessDelta
+        )
+      )
+    );
+    const pasChance = Math.max(
+      30,
+      Math.min(
+        68,
+        Math.round(
+          partner.stats.pas * 0.6 + sharpBonus - (opponent.ovr - 80) * 0.5 + diffProf.highlightSuccessDelta
+        )
+      )
+    );
+    const driChance = Math.max(
+      28,
+      Math.min(
+        66,
+        Math.round(
+          actor.stats.dri * 0.57 + sharpBonus - (opponent.ovr - 79) * 0.5 + diffProf.highlightSuccessDelta
+        )
+      )
+    );
 
     return {
       id: `hl-${minute}-${Math.random().toString(36).slice(2, 6)}`,
@@ -462,11 +503,31 @@ export function generateKeyHighlight(minute, side, lineup, opponent, progression
   const gk = lineup[0];
   const oppStar = pickOpponentStar(opponent);
   const sharp = progressionMap[defender.id]?.sharpness ?? 75;
-  const sharpBonus = sharp >= 82 ? 6 : sharp < 50 ? -5 : 0;
+  const sharpBonus = sharp >= 82 ? 4 : sharp < 55 ? -6 : 0;
 
-  const tackleChance = Math.max(45, Math.min(86, Math.round(defender.stats.def * 0.78 + sharpBonus)));
-  const jockeyChance = Math.max(48, Math.min(84, Math.round((defender.stats.pac + defender.stats.def) * 0.4 + sharpBonus)));
-  const gkChance = Math.max(45, Math.min(85, Math.round((gk?.ovr ?? 85) * 0.8 + sharpBonus)));
+  const tackleChance = Math.max(
+    32,
+    Math.min(
+      70,
+      Math.round(defender.stats.def * 0.62 + sharpBonus - (opponent.att - 80) * 0.4 + diffProf.highlightSuccessDelta)
+    )
+  );
+  const jockeyChance = Math.max(
+    34,
+    Math.min(
+      69,
+      Math.round(
+        (defender.stats.pac + defender.stats.def) * 0.31 + sharpBonus - (opponent.att - 80) * 0.4 + diffProf.highlightSuccessDelta
+      )
+    )
+  );
+  const gkChance = Math.max(
+    32,
+    Math.min(
+      69,
+      Math.round((gk?.ovr ?? 83) * 0.63 + sharpBonus - (opponent.att - 80) * 0.4 + diffProf.highlightSuccessDelta)
+    )
+  );
 
   return {
     id: `hl-${minute}-${Math.random().toString(36).slice(2, 6)}`,

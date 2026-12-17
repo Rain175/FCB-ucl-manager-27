@@ -24,16 +24,16 @@ export const TRANSFER_TARGET_META = {
     currentWageK: 260,
   },
   'tm-wirtz': {
-    sellingClub: 'Bayer Leverkusen',
-    contractYearsLeft: 3,
+    sellingClub: 'Liverpool',
+    contractYearsLeft: 4,
     squadImportance: 'Crucial',
-    currentWageK: 215,
+    currentWageK: 225,
   },
-  'tm-rodri': {
-    sellingClub: 'Manchester City',
-    contractYearsLeft: 3,
+  'tm-vitinha': {
+    sellingClub: 'Paris Saint-Germain',
+    contractYearsLeft: 4,
     squadImportance: 'Crucial',
-    currentWageK: 280,
+    currentWageK: 230,
   },
   'tm-saliba': {
     sellingClub: 'Arsenal',
@@ -60,16 +60,16 @@ export const TRANSFER_TARGET_META = {
     currentWageK: 245,
   },
   'tm-isak': {
-    sellingClub: 'Newcastle United',
-    contractYearsLeft: 3,
+    sellingClub: 'Liverpool',
+    contractYearsLeft: 4,
     squadImportance: 'Crucial',
-    currentWageK: 195,
+    currentWageK: 220,
   },
   'tm-reijnders': {
-    sellingClub: 'AC Milan',
+    sellingClub: 'Manchester City',
     contractYearsLeft: 4,
     squadImportance: 'Important',
-    currentWageK: 140,
+    currentWageK: 155,
   },
   'tm-diogo-costa': {
     sellingClub: 'FC Porto',
@@ -90,10 +90,10 @@ export const TRANSFER_TARGET_META = {
     currentWageK: 145,
   },
   'tm-zubimendi': {
-    sellingClub: 'Real Sociedad',
-    contractYearsLeft: 3,
+    sellingClub: 'Arsenal',
+    contractYearsLeft: 4,
     squadImportance: 'Important',
-    currentWageK: 145,
+    currentWageK: 160,
   },
 };
 
@@ -102,8 +102,8 @@ export function getTargetMeta(player) {
     TRANSFER_TARGET_META[player.id] ?? {
       sellingClub: 'European Rival',
       contractYearsLeft: 3,
-      squadImportance: player.ovr >= 87 ? 'Crucial' : 'Important',
-      currentWageK: Math.max(90, (player.ovr - 74) * 14),
+      squadImportance: player.ovr >= 84 ? 'Crucial' : 'Important',
+      currentWageK: Math.max(90, (player.ovr - 70) * 13),
     }
   );
 }
@@ -248,7 +248,7 @@ export function getPlayerPreferredRole(player, startingXI) {
 
 export function computeBarcaPrestigeScore(teamOvr, morale, uclTitlesWon) {
   // Base 84 for FC Barcelona prestige + team strength + morale + titles
-  return Math.min(99, Math.round(76 + (teamOvr - 82) * 1.4 + (morale - 70) * 0.15 + uclTitlesWon * 4));
+  return Math.min(99, Math.round(76 + (teamOvr - 78) * 1.4 + (morale - 70) * 0.15 + uclTitlesWon * 4));
 }
 
 export function evaluatePlayerContract(params) {

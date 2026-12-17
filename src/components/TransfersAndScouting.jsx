@@ -27,7 +27,7 @@ const ROUND_RANK = {
 
 const LA_MASIA_MILESTONES = [
   {
-    playerId: 'masia-guille',
+    playerId: 'masia-brian-farinas',
     title: 'Tactical Midfield Synergy',
     requirementLabel: 'Reach 28/33 Squad Chemistry',
     costPoints: 0,
@@ -35,7 +35,7 @@ const LA_MASIA_MILESTONES = [
     progressText: (c) => `${Math.min(28, c.skillStats.maxChemistryReached)}/28 Chem`,
   },
   {
-    playerId: 'masia-gerard',
+    playerId: 'masia-xavi-espart',
     title: 'Defensive Discipline',
     requirementLabel: 'Keep 1 Clean Sheet in a match',
     costPoints: 0,
@@ -43,7 +43,7 @@ const LA_MASIA_MILESTONES = [
     progressText: (c) => `${Math.min(1, c.skillStats.cleanSheets)}/1 Clean Sheet`,
   },
   {
-    playerId: 'masia-dro',
+    playerId: 'masia-jesse-bisiwu',
     title: 'Possession Mastery',
     requirementLabel: 'Win a match with 56%+ Possession',
     costPoints: 0,
@@ -51,7 +51,7 @@ const LA_MASIA_MILESTONES = [
     progressText: (c) => `${Math.min(1, c.skillStats.highPossessionWins)}/1 High-Possession Win`,
   },
   {
-    playerId: 'masia-toni',
+    playerId: 'masia-hamza-abdelkarim',
     title: 'Clinical Attacking Display',
     requirementLabel: 'Score 3+ goals in a single match',
     costPoints: 0,

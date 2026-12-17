@@ -22,6 +22,8 @@ import {
   pickRandomDefender,
   simulateSingleLegGoals,
 } from '../utils/matchEngine';
+import { getDifficultyProfile } from '../utils/difficulty';
+import { generateProKeyHighlight } from '../utils/playerCareer';
 import { BarcaCrest } from './BarcaCrest';
 
 const SHOUT_CONFIG = [
@@ -42,6 +44,12 @@ function buildHighlightSchedule() {
 }
 
 export const MatchdaySimulator = ({
+  isPlayerCareer = false,
+  campaignStatus = 'ACTIVE',
+  difficulty = 70,
+  defaultSimSpeed = 1,
+  proPlayer = null,
+  proMatchSelection = 'STARTER',
   currentDate,
   nextCalendarFixture,
   activeTie,
@@ -54,12 +62,18 @@ export const MatchdaySimulator = ({
   morale,
   onMatchFinished,
   onAdvanceToNextMatch,
+  onResetCareer,
   onPlayWhistle,
   onPlayGoal,
   onPlayPenalty,
   onGoToBracket,
 }) => {
   const [stadiumImgError, setStadiumImgError] = useState(false);
+  const diffProf = useMemo(() => getDifficultyProfile(difficulty), [difficulty]);
+  const healthyBench = useMemo(
+    () => benchPlayers.filter((p) => (progression[p.id]?.injuredMatchesLeft ?? 0) === 0),
+    [benchPlayers, progression]
+  );
 
   const isMatchDayToday = Boolean(
     nextCalendarFixture && !nextCalendarFixture.played && nextCalendarFixture.date <= currentDate
@@ -112,12 +126,12 @@ export const MatchdaySimulator = ({
 
   // Match-local lineup, stamina & played tracking
   const [lineup, setLineup] = useState(startingXI);
-  const [availableBench, setAvailableBench] = useState(benchPlayers);
+  const [availableBench, setAvailableBench] = useState(healthyBench);
   const [playedIds, setPlayedIds] = useState(() => startingXI.map((p) => p.id));
   const [staminaMap, setStaminaMap] = useState(() => {
     const map = {};
     startingXI.forEach((p) => {
-      map[p.id] = Math.max(35, Math.round(progression[p.id]?.fitness ?? 95));
+      map[p.id] = Math.max(30, Math.round(progression[p.id]?.fitness ?? 95));
     });
     return map;
   });
@@ -127,8 +141,12 @@ export const MatchdaySimulator = ({
   // Live Clock & Match State
   const [phase, setPhase] = useState('PRE_MATCH');
   const [minute, setMinute] = useState(0);
-  const [speed, setSpeed] = useState(1);
+  const [speed, setSpeed] = useState(defaultSimSpeed);
   const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    setSpeed(defaultSimSpeed);
+  }, [defaultSimSpeed]);
 
   const [barcaGoals, setBarcaGoals] = useState(0);
   const [oppGoals, setOppGoals] = useState(0);
@@ -152,6 +170,16 @@ export const MatchdaySimulator = ({
   const [shoutDurationLeft, setShoutDurationLeft] = useState(0);
   const [shoutCooldown, setShoutCooldown] = useState(0);
 
+  // Player Career Pro Live Match Tracking
+  const [proOnPitch, setProOnPitch] = useState(
+    () => !isPlayerCareer || proMatchSelection === 'STARTER'
+  );
+  const [proMinutes, setProMinutes] = useState(0);
+  const [proGoals, setProGoals] = useState(0);
+  const [proAssists, setProAssists] = useState(0);
+  const [proSaves, setProSaves] = useState(0);
+  const [proRating, setProRating] = useState(6.4);
+
   // Commentary
   const [commentary, setCommentary] = useState([]);
 
@@ -170,11 +198,11 @@ export const MatchdaySimulator = ({
   // Reset match state cleanly when fixture changes
   useEffect(() => {
     setLineup(startingXI);
-    setAvailableBench(benchPlayers);
+    setAvailableBench(healthyBench);
     setPlayedIds(startingXI.map((p) => p.id));
     const map = {};
     startingXI.forEach((p) => {
-      map[p.id] = Math.max(35, Math.round(progression[p.id]?.fitness ?? 95));
+      map[p.id] = Math.max(30, Math.round(progression[p.id]?.fitness ?? 95));
     });
     setStaminaMap(map);
     setSubsUsed(0);
@@ -197,6 +225,12 @@ export const MatchdaySimulator = ({
     setActiveShout(null);
     setShoutDurationLeft(0);
     setShoutCooldown(0);
+    setProOnPitch(!isPlayerCareer || proMatchSelection === 'STARTER');
+    setProMinutes(0);
+    setProGoals(0);
+    setProAssists(0);
+    setProSaves(0);
+    setProRating(6.4);
     setCommentary([]);
     setPenTurn('barca');
     setPenRound(1);
@@ -204,7 +238,7 @@ export const MatchdaySimulator = ({
     setPenLastOutcome('Choose corner for Barcelona’s first kick!');
     setPenFinishedWinner(null);
     resultSubmittedRef.current = false;
-  }, [fixtureKey]);
+  }, [fixtureKey, isPlayerCareer, proMatchSelection]);
 
   const activeBoosts = useMemo(
     () => MATCHDAY_BOOSTS.filter((b) => activeBoostIds.includes(b.id)),
@@ -215,9 +249,7 @@ export const MatchdaySimulator = ({
     if (lineup.length === 0) return metrics.teamOvr;
     const avgOvr =
       lineup.reduce((s, p) => s + p.ovr + (progression[p.id]?.ovrBonus ?? 0), 0) / lineup.length;
-    return Math.round(
-      avgOvr + (metrics.totalChemistry >= 28 ? 1.5 : 0) + metrics.fcIqBonusTotal * 0.12
-    );
+    return Math.round(avgOvr);
   }, [lineup, metrics, progression]);
 
   const priorBarcaGoals =
@@ -285,11 +317,16 @@ export const MatchdaySimulator = ({
       morale,
       avgStartStamina,
       null,
-      metrics.fcIqBonusTotal
+      metrics.fcIqBonusTotal,
+      difficulty
     );
 
-    let simBarcaGoals = simulateSingleLegGoals(mods.attMod, opponent.def, isBarcaHome);
-    let simOppGoals = simulateSingleLegGoals(opponent.att, mods.defMod, !isBarcaHome);
+    const effOppAtt = opponent.att + diffProf.oppRatingDelta;
+    const effOppDef = opponent.def + diffProf.oppRatingDelta;
+    const effOppOvr = opponent.ovr + diffProf.oppRatingDelta;
+
+    let simBarcaGoals = simulateSingleLegGoals(mods.attMod, effOppDef, isBarcaHome, 0.25);
+    let simOppGoals = simulateSingleLegGoals(effOppAtt, mods.defMod, !isBarcaHome, diffProf.rivalHomeEdge);
     const simPossession = Math.max(
       36,
       Math.min(72, Math.round(mods.possessionBias + (Math.random() - 0.5) * 6))
@@ -319,7 +356,7 @@ export const MatchdaySimulator = ({
         decidedByPenalties = true;
         const winScore = 4 + Math.floor(Math.random() * 2);
         const loseScore = winScore - 1;
-        const barcaWinsPens = Math.random() + (currentLineupOvr - opponent.ovr) * 0.025 >= 0.48;
+        const barcaWinsPens = Math.random() + (currentLineupOvr - effOppOvr) * 0.025 >= 0.48;
         barcaWonTie = barcaWinsPens;
         penaltySummary = barcaWinsPens ? `${winScore}-${loseScore} P` : `${loseScore}-${winScore} P`;
       } else {
@@ -327,12 +364,72 @@ export const MatchdaySimulator = ({
       }
     }
 
-    const drainBase = mentality === 'gegenpress' ? 28 : mentality === 'park-the-bus' ? 20 : 24;
+    const drainBase = Math.round(
+      (mentality === 'gegenpress' ? 28 : mentality === 'park-the-bus' ? 20 : 24) *
+        diffProf.staminaDrainMult
+    );
     const simStaminaMap = {};
+    const simPlayedIds = startingXI.map((p) => p.id);
     startingXI.forEach((p) => {
       const startFit = progression[p.id]?.fitness ?? 95;
-      simStaminaMap[p.id] = Math.max(28, Math.round(startFit - drainBase));
+      simStaminaMap[p.id] = Math.max(20, Math.round(startFit - drainBase));
     });
+
+    let proMatchStats = null;
+    if (isPlayerCareer && proPlayer) {
+      const didStart = proMatchSelection === 'STARTER';
+      const didSub = proMatchSelection === 'BENCH_SUB';
+      const mins = didStart ? 86 + Math.floor(Math.random() * 5) : didSub ? 28 + Math.floor(Math.random() * 5) : 0;
+
+      if (didSub && !simPlayedIds.includes(proPlayer.id)) {
+        simPlayedIds.push(proPlayer.id);
+        const startFit = progression[proPlayer.id]?.fitness ?? 95;
+        simStaminaMap[proPlayer.id] = Math.max(48, Math.round(startFit - 12));
+      }
+
+      let qGoals = 0;
+      let qAssists = 0;
+      let qSaves = 0;
+      const isAtt = ['ST', 'LW', 'RW', 'CAM'].includes(proPlayer.position);
+      const isMid = ['CM', 'CDM'].includes(proPlayer.position);
+      const isGk = proPlayer.position === 'GK';
+
+      if (mins > 0) {
+        const shareFactor = mins >= 75 ? 1 : 0.45;
+        if (simBarcaGoals > 0) {
+          if (isAtt && Math.random() < 0.46 * shareFactor) qGoals = 1;
+          else if (isMid && Math.random() < 0.24 * shareFactor) qGoals = 1;
+          if (Math.random() < (isMid || isAtt ? 0.34 : 0.14) * shareFactor) qAssists = 1;
+        }
+        if (isGk) {
+          qSaves = 2 + Math.floor(Math.random() * 4);
+        }
+      }
+
+      const wonSim = simBarcaGoals > simOppGoals || Boolean(barcaWonTie);
+      const rawRating =
+        mins === 0
+          ? 0
+          : 6.3 +
+            (wonSim ? 0.45 : simBarcaGoals === simOppGoals ? 0.1 : -0.25) +
+            qGoals * 0.8 +
+            qAssists * 0.5 +
+            (simOppGoals === 0 ? 0.35 : 0) +
+            (Math.random() - 0.35) * 0.5;
+      const matchRating =
+        mins === 0 ? 0 : Number(Math.max(5.2, Math.min(9.8, rawRating)).toFixed(1));
+
+      proMatchStats = {
+        minutesPlayed: mins,
+        started: didStart,
+        goals: qGoals,
+        assists: qAssists,
+        saves: qSaves,
+        cleanSheet: mins > 0 && simOppGoals === 0,
+        matchRating,
+        motm: mins >= 60 && matchRating >= 8.3 && wonSim,
+      };
+    }
 
     onMatchFinished({
       fixtureId: fixture.id,
@@ -347,8 +444,9 @@ export const MatchdaySimulator = ({
       decidedByPenalties,
       penaltySummary,
       barcaWonTie,
-      playedPlayerIds: startingXI.map((p) => p.id),
+      playedPlayerIds: simPlayedIds,
       finalStaminaMap: simStaminaMap,
+      proMatchStats,
     });
   };
 
@@ -420,6 +518,11 @@ export const MatchdaySimulator = ({
     if (!activeHighlight) return;
     const isSuccess = Math.random() * 100 < choice.successChance;
     const isET = activeHighlight.minute > 90;
+    const involvesPro = Boolean(
+      isPlayerCareer &&
+        proPlayer &&
+        (activeHighlight.involvesPro || activeHighlight.actor?.id === proPlayer.id)
+    );
 
     if (activeHighlight.side === 'attack') {
       setBarcaShots((s) => s + 1);
@@ -430,6 +533,15 @@ export const MatchdaySimulator = ({
       if (isSuccess) {
         setBarcaGoals((g) => g + 1);
         onPlayGoal();
+        if (involvesPro) {
+          if (choice.statUsed === 'PAS') {
+            setProAssists((a) => a + 1);
+            setProRating((r) => Math.min(10, Number((r + 0.55).toFixed(1))));
+          } else {
+            setProGoals((g) => g + 1);
+            setProRating((r) => Math.min(10, Number((r + 0.85).toFixed(1))));
+          }
+        }
         addLog(
           activeHighlight.minute,
           'goal',
@@ -438,6 +550,9 @@ export const MatchdaySimulator = ({
           isET
         );
       } else {
+        if (involvesPro) {
+          setProRating((r) => Math.max(4.5, Number((r - 0.25).toFixed(1))));
+        }
         addLog(
           activeHighlight.minute,
           'highlight',
@@ -453,6 +568,10 @@ export const MatchdaySimulator = ({
       setBallZone('def');
 
       if (isSuccess) {
+        if (involvesPro) {
+          setProSaves((sv) => sv + 1);
+          setProRating((r) => Math.min(10, Number((r + 0.65).toFixed(1))));
+        }
         addLog(
           activeHighlight.minute,
           'save',
@@ -463,6 +582,9 @@ export const MatchdaySimulator = ({
       } else {
         setOppGoals((g) => g + 1);
         onPlayGoal();
+        if (involvesPro) {
+          setProRating((r) => Math.max(4.5, Number((r - 0.35).toFixed(1))));
+        }
         addLog(
           activeHighlight.minute,
           'goal',
@@ -493,11 +615,11 @@ export const MatchdaySimulator = ({
         const nextMin = prevMin + 1;
 
         const drainRate =
-          mentality === 'gegenpress'
+          (mentality === 'gegenpress'
             ? 0.62
             : mentality === 'park-the-bus'
             ? 0.42
-            : 0.48;
+            : 0.48) * diffProf.staminaDrainMult;
 
         setStaminaMap((prevStam) => {
           const updated = { ...prevStam };
@@ -529,7 +651,8 @@ export const MatchdaySimulator = ({
           morale,
           avgStam,
           activeShout,
-          metrics.fcIqBonusTotal
+          metrics.fcIqBonusTotal,
+          difficulty
         );
 
         setPossession((prevPoss) => {
@@ -552,45 +675,115 @@ export const MatchdaySimulator = ({
           setBallZone(x < 34 ? 'def' : 'mid');
         }
 
+        // Player Career: auto-sub Pro on at 60' if named as BENCH_SUB
+        if (
+          isPlayerCareer &&
+          proPlayer &&
+          proMatchSelection === 'BENCH_SUB' &&
+          !proOnPitch &&
+          nextMin >= 60
+        ) {
+          const replaceIdx =
+            proPlayer.position === 'GK'
+              ? 0
+              : lineup.findIndex((p, idx) => idx > 0 && p.position === proPlayer.position) !== -1
+              ? lineup.findIndex((p, idx) => idx > 0 && p.position === proPlayer.position)
+              : 7;
+          const outgoing = lineup[replaceIdx];
+          if (outgoing) {
+            const nextLineup = [...lineup];
+            nextLineup[replaceIdx] = proPlayer;
+            setLineup(nextLineup);
+            setAvailableBench((prev) => prev.filter((p) => p.id !== proPlayer.id));
+            setPlayedIds((prev) => (prev.includes(proPlayer.id) ? prev : [...prev, proPlayer.id]));
+            setStaminaMap((prev) => ({
+              ...prev,
+              [proPlayer.id]: Math.max(55, Math.round(progression[proPlayer.id]?.fitness ?? 95)),
+            }));
+            setSubsUsed((c) => c + 1);
+            setProOnPitch(true);
+            addLog(
+              nextMin,
+              'sub',
+              `Coach Substitution: ${proPlayer.shortName} comes off the bench for ${outgoing.shortName}!`,
+              'barca',
+              nextMin > 90
+            );
+          }
+        }
+
+        if (isPlayerCareer && proOnPitch) {
+          setProMinutes((m) => m + 1);
+        }
+
         const isET = nextMin > 90;
 
         if (highlightSchedule.includes(nextMin) && !triggeredHighlightsRef.current.has(nextMin)) {
           triggeredHighlightsRef.current.add(nextMin);
-          const attackBias = mods.attMod >= opponent.def ? 0.65 : 0.48;
+          if (isPlayerCareer && proPlayer && proOnPitch) {
+            const hl = generateProKeyHighlight(
+              nextMin,
+              proPlayer,
+              lineup,
+              opponent,
+              progression,
+              difficulty
+            );
+            setActiveHighlight(hl);
+            setBallPos(hl.side === 'attack' ? { x: 82, y: 48 } : { x: 18, y: 48 });
+            setBallZone(hl.side === 'attack' ? 'att' : 'def');
+            return nextMin;
+          }
+          const attackBias = mods.attMod >= opponent.def + diffProf.oppRatingDelta + 1.5 ? 0.54 : 0.40;
           const side = Math.random() < attackBias ? 'attack' : 'defense';
-          const hl = generateKeyHighlight(nextMin, side, lineup, opponent, progression);
+          const hl = generateKeyHighlight(nextMin, side, lineup, opponent, progression, difficulty);
           setActiveHighlight(hl);
           setBallPos(side === 'attack' ? { x: 82, y: 48 } : { x: 18, y: 48 });
           setBallZone(side === 'attack' ? 'att' : 'def');
           return nextMin;
         }
 
+        const effOppDef = opponent.def + diffProf.oppRatingDelta;
+        const effOppAtt = opponent.att + diffProf.oppRatingDelta;
+        const effOppOvr = opponent.ovr + diffProf.oppRatingDelta;
+
         const eventRoll = Math.random();
         const barcaChanceProb = Math.max(
-          0.05,
-          Math.min(0.18, 0.1 + (mods.attMod - opponent.def) * 0.011)
+          0.03,
+          Math.min(0.11, 0.058 + (mods.attMod - effOppDef) * 0.008)
         );
         const oppChanceProb = Math.max(
-          0.04,
-          Math.min(0.17, 0.09 + (opponent.att - mods.defMod) * 0.011)
+          0.045,
+          Math.min(0.12, 0.062 + (effOppAtt - mods.defMod) * 0.007)
         );
 
         if (eventRoll < barcaChanceProb) {
           const attacker = pickRandomAttacker(lineup);
           const assister = pickRandomAssister(lineup, attacker.id);
-          const shotXg = 0.08 + Math.random() * 0.32;
+          const shotXg = 0.08 + Math.random() * 0.28;
           setBarcaShots((s) => s + 1);
           setBarcaXg((x) => Number((x + shotXg).toFixed(2)));
           setBallPos({ x: 90, y: 42 + Math.random() * 16 });
           setBallZone('att');
 
           const conversion = Math.max(
-            0.13,
-            Math.min(0.38, 0.21 + (attacker.stats.sho - opponent.ovr) * 0.008)
+            0.07,
+            Math.min(0.24, 0.135 + (attacker.stats.sho - effOppOvr) * 0.006)
           );
           if (Math.random() < conversion) {
             setBarcaGoals((g) => g + 1);
             onPlayGoal();
+            if (isPlayerCareer && proPlayer && proOnPitch) {
+              if (attacker.id === proPlayer.id) {
+                setProGoals((g) => g + 1);
+                setProRating((r) => Math.min(10, Number((r + 0.8).toFixed(1))));
+              } else if (assister.id === proPlayer.id) {
+                setProAssists((a) => a + 1);
+                setProRating((r) => Math.min(10, Number((r + 0.5).toFixed(1))));
+              } else {
+                setProRating((r) => Math.min(10, Number((r + 0.15).toFixed(1))));
+              }
+            }
             addLog(
               nextMin,
               'goal',
@@ -611,19 +804,27 @@ export const MatchdaySimulator = ({
           const star = pickOpponentStar(opponent);
           const defender = pickRandomDefender(lineup);
           const gk = lineup[0];
-          const shotXg = 0.07 + Math.random() * 0.29;
+          const shotXg = 0.08 + Math.random() * 0.29;
           setOppShots((s) => s + 1);
           setOppXg((x) => Number((x + shotXg).toFixed(2)));
           setBallPos({ x: 10, y: 42 + Math.random() * 16 });
           setBallZone('def');
 
           const oppConversion = Math.max(
-            0.11,
-            Math.min(0.35, 0.19 + (opponent.att - (gk?.ovr ?? 86)) * 0.009)
+            0.10,
+            Math.min(0.25, 0.135 + (effOppAtt - (gk?.ovr ?? 83)) * 0.007)
           );
           if (Math.random() < oppConversion) {
             setOppGoals((g) => g + 1);
             onPlayGoal();
+            if (
+              isPlayerCareer &&
+              proPlayer &&
+              proOnPitch &&
+              ['GK', 'CB', 'LB', 'RB', 'CDM'].includes(proPlayer.position)
+            ) {
+              setProRating((r) => Math.max(4.5, Number((r - 0.25).toFixed(1))));
+            }
             addLog(
               nextMin,
               'goal',
@@ -632,6 +833,10 @@ export const MatchdaySimulator = ({
               isET
             );
           } else {
+            if (isPlayerCareer && proPlayer && proOnPitch && (gk?.id === proPlayer.id || defender.id === proPlayer.id)) {
+              setProSaves((sv) => sv + 1);
+              setProRating((r) => Math.min(10, Number((r + 0.35).toFixed(1))));
+            }
             addLog(
               nextMin,
               'save',
@@ -730,6 +935,12 @@ export const MatchdaySimulator = ({
     priorOppGoals,
     highlightSchedule,
     progression,
+    isPlayerCareer,
+    proPlayer,
+    proMatchSelection,
+    proOnPitch,
+    difficulty,
+    diffProf,
   ]);
 
   // Interactive Penalty Shootout Handler
@@ -829,6 +1040,31 @@ export const MatchdaySimulator = ({
       }
     }
 
+    let proMatchStats = null;
+    if (isPlayerCareer && proPlayer) {
+      const wonLive = barcaGoals > oppGoals || Boolean(barcaWonTie);
+      const liveMinutes = proMinutes;
+      const finalRating =
+        liveMinutes === 0
+          ? 0
+          : Number(
+              Math.max(
+                4.5,
+                Math.min(10, proRating + (wonLive ? 0.25 : barcaGoals === oppGoals ? 0.05 : -0.15))
+              ).toFixed(1)
+            );
+      proMatchStats = {
+        minutesPlayed: liveMinutes,
+        started: proMatchSelection === 'STARTER',
+        goals: proGoals,
+        assists: proAssists,
+        saves: proSaves,
+        cleanSheet: liveMinutes > 0 && oppGoals === 0,
+        matchRating: finalRating,
+        motm: liveMinutes >= 60 && finalRating >= 8.3 && wonLive,
+      };
+    }
+
     onMatchFinished({
       fixtureId: fixture.id,
       competition: fixture.competition,
@@ -844,8 +1080,44 @@ export const MatchdaySimulator = ({
       barcaWonTie,
       playedPlayerIds: playedIds,
       finalStaminaMap: staminaMap,
+      proMatchStats,
     });
   };
+
+  // Manager Sacked Gate -> Cannot simulate further matches until reset
+  if (!isPlayerCareer && campaignStatus === 'SACKED') {
+    return (
+      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 py-10">
+        <div className="rounded-xl border border-rose-500/40 bg-[#0F172A] p-8 text-center max-w-xl mx-auto space-y-4">
+          <ShieldAlert className="w-10 h-10 text-rose-400 mx-auto" />
+          <h1 className="font-[var(--font-display)] text-3xl font-bold text-white">
+            Dismissed by the Board
+          </h1>
+          <p className="text-sm text-slate-300 leading-relaxed">
+            Board Confidence dropped below the threshold for {diffProf.tierLabel} difficulty. Your managerial tenure at FC Barcelona has ended—start a fresh Manager run to conquer Europe.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            {onResetCareer && (
+              <button
+                type="button"
+                onClick={onResetCareer}
+                className="px-5 py-2.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold"
+              >
+                Restart Manager Career
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onGoToBracket}
+              className="px-5 py-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-sm font-semibold"
+            >
+              View Season Record
+            </button>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   // No match scheduled today -> Clean Calendar Bridge
   if (!isMatchDayToday || !fixture) {
@@ -1086,7 +1358,9 @@ export const MatchdaySimulator = ({
                   onClick={handleContinueAfterMatch}
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#A50044] hover:bg-[#C20050] text-white text-sm font-semibold"
                 >
-                  Proceed to Post-Match Press
+                  {isPlayerCareer
+                    ? 'Save Matchday & Return to My Pro'
+                    : 'Proceed to Post-Match Press'}
                 </button>
               )}
             </div>
@@ -1345,50 +1619,94 @@ export const MatchdaySimulator = ({
         </div>
 
         <div className="lg:col-span-5 space-y-4">
-          <div className="rounded-xl border border-white/10 bg-[#0F172A] p-4">
-            <div className="flex items-center justify-between gap-2 mb-3">
-              <h2 className="font-[var(--font-display)] text-lg font-bold text-white inline-flex items-center gap-2">
-                <Megaphone className="w-4 h-4 text-cyan-300" />
-                Touchline Shouts
-              </h2>
-              <span className="text-xs font-[var(--font-mono)] tabular-nums text-slate-400">
-                {activeShout
-                  ? `Active (${shoutDurationLeft}m)`
-                  : shoutCooldown > 0
-                  ? `Cooldown ${shoutCooldown}m`
-                  : 'Ready'}
-              </span>
-            </div>
+          {isPlayerCareer && proPlayer ? (
+            <div className="rounded-xl border border-cyan-400/35 bg-[#0F172A] p-4 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <h2 className="font-[var(--font-display)] text-lg font-bold text-white">
+                    My Pro Match Tracker · {proPlayer.shortName}
+                  </h2>
+                  <p className="text-xs text-slate-400">
+                    {proOnPitch
+                      ? 'On the Pitch · Highlights focus on your Pro'
+                      : proMatchSelection === 'BENCH_SUB'
+                      ? 'On the Bench · Coach expected to sub you in at 60’'
+                      : 'Reserves · Raise Job Security to earn match minutes'}
+                  </p>
+                </div>
+                <div className="text-right shrink-0">
+                  <span className="font-[var(--font-display)] text-3xl font-extrabold text-[#FDE68A] tabular-nums leading-none">
+                    {proOnPitch || proMinutes > 0 ? proRating.toFixed(1) : '—'}
+                  </span>
+                  <p className="text-[10px] font-[var(--font-mono)] text-slate-400">RATING</p>
+                </div>
+              </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              {SHOUT_CONFIG.map((s) => {
-                const disabled =
-                  shoutCooldown > 0 ||
-                  activeHighlight !== null ||
-                  (phase !== 'FIRST_HALF' && phase !== 'SECOND_HALF' && phase !== 'EXTRA_TIME');
-                const isActive = activeShout === s.id;
-
-                return (
-                  <button
-                    key={s.id}
-                    type="button"
-                    disabled={disabled}
-                    onClick={() => handleTriggerShout(s.id)}
-                    className={`p-2.5 rounded-lg border text-left transition-colors ${
-                      isActive
-                        ? 'bg-[#004D98]/40 border-cyan-400 text-white'
-                        : disabled
-                        ? 'bg-[#0A1022]/60 border-white/5 text-slate-500 cursor-not-allowed'
-                        : 'bg-[#0A1022] border-white/10 hover:border-cyan-400/50 text-white'
-                    }`}
-                  >
-                    <p className="text-xs font-semibold">{s.label}</p>
-                    <p className="text-[11px] text-slate-400 mt-0.5 leading-tight">{s.detail}</p>
-                  </button>
-                );
-              })}
+              <div className="grid grid-cols-4 gap-2 text-center font-[var(--font-mono)] tabular-nums text-xs">
+                <div className="rounded-lg bg-[#0A1022] py-2 border border-white/5">
+                  <p className="text-[10px] text-slate-400">MINS</p>
+                  <p className="text-sm font-bold text-white">{proMinutes}&apos;</p>
+                </div>
+                <div className="rounded-lg bg-[#0A1022] py-2 border border-white/5">
+                  <p className="text-[10px] text-slate-400">GOALS</p>
+                  <p className="text-sm font-bold text-emerald-400">{proGoals}</p>
+                </div>
+                <div className="rounded-lg bg-[#0A1022] py-2 border border-white/5">
+                  <p className="text-[10px] text-slate-400">ASSISTS</p>
+                  <p className="text-sm font-bold text-cyan-300">{proAssists}</p>
+                </div>
+                <div className="rounded-lg bg-[#0A1022] py-2 border border-white/5">
+                  <p className="text-[10px] text-slate-400">STOPS</p>
+                  <p className="text-sm font-bold text-[#F3D26A]">{proSaves}</p>
+                </div>
+              </div>
             </div>
-          </div>
+          ) : (
+            <div className="rounded-xl border border-white/10 bg-[#0F172A] p-4">
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <h2 className="font-[var(--font-display)] text-lg font-bold text-white inline-flex items-center gap-2">
+                  <Megaphone className="w-4 h-4 text-cyan-300" />
+                  Touchline Shouts
+                </h2>
+                <span className="text-xs font-[var(--font-mono)] tabular-nums text-slate-400">
+                  {activeShout
+                    ? `Active (${shoutDurationLeft}m)`
+                    : shoutCooldown > 0
+                    ? `Cooldown ${shoutCooldown}m`
+                    : 'Ready'}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                {SHOUT_CONFIG.map((s) => {
+                  const disabled =
+                    shoutCooldown > 0 ||
+                    activeHighlight !== null ||
+                    (phase !== 'FIRST_HALF' && phase !== 'SECOND_HALF' && phase !== 'EXTRA_TIME');
+                  const isActive = activeShout === s.id;
+
+                  return (
+                    <button
+                      key={s.id}
+                      type="button"
+                      disabled={disabled}
+                      onClick={() => handleTriggerShout(s.id)}
+                      className={`p-2.5 rounded-lg border text-left transition-colors ${
+                        isActive
+                          ? 'bg-[#004D98]/40 border-cyan-400 text-white'
+                          : disabled
+                          ? 'bg-[#0A1022]/60 border-white/5 text-slate-500 cursor-not-allowed'
+                          : 'bg-[#0A1022] border-white/10 hover:border-cyan-400/50 text-white'
+                      }`}
+                    >
+                      <p className="text-xs font-semibold">{s.label}</p>
+                      <p className="text-[11px] text-slate-400 mt-0.5 leading-tight">{s.detail}</p>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           <div className="rounded-xl border border-white/10 bg-[#0F172A] p-4">
             <div className="flex items-center justify-between gap-2 mb-3">
@@ -1446,10 +1764,19 @@ export const MatchdaySimulator = ({
                 const stamBarColor =
                   stam >= 70 ? 'bg-emerald-400' : stam >= 45 ? 'bg-amber-400' : 'bg-rose-500';
                 const canSub =
-                  subsUsed < maxSubsAllowed && phase !== 'FULL_TIME' && phase !== 'PENALTIES';
+                  !isPlayerCareer &&
+                  subsUsed < maxSubsAllowed &&
+                  phase !== 'FULL_TIME' &&
+                  phase !== 'PENALTIES';
+                const isProLineupRow = isPlayerCareer && proPlayer && player.id === proPlayer.id;
 
                 return (
-                  <div key={player.id} className="py-2 flex items-center justify-between gap-3">
+                  <div
+                    key={player.id}
+                    className={`py-2 flex items-center justify-between gap-3 ${
+                      isProLineupRow ? 'bg-[#004D98]/20 px-2 rounded' : ''
+                    }`}
+                  >
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between text-xs mb-1">
                         <span className="font-semibold text-white truncate">
@@ -1457,6 +1784,11 @@ export const MatchdaySimulator = ({
                             {player.position}
                           </span>
                           {player.shortName}
+                          {isProLineupRow && (
+                            <span className="ml-1.5 text-[10px] font-[var(--font-mono)] text-cyan-300">
+                              YOU
+                            </span>
+                          )}
                         </span>
                         <span className="font-[var(--font-mono)] tabular-nums text-slate-300">
                           {stam}%
@@ -1470,20 +1802,22 @@ export const MatchdaySimulator = ({
                       </div>
                     </div>
 
-                    <button
-                      type="button"
-                      disabled={!canSub}
-                      onClick={() => setSelectedPitchSubIdx(idx)}
-                      className={`px-2.5 py-1.5 rounded text-xs font-semibold whitespace-nowrap shrink-0 ${
-                        selectedPitchSubIdx === idx
-                          ? 'bg-cyan-400 text-[#070B19]'
-                          : canSub
-                          ? 'bg-white/10 hover:bg-white/20 text-white'
-                          : 'bg-white/5 text-slate-600 cursor-not-allowed'
-                      }`}
-                    >
-                      Sub
-                    </button>
+                    {!isPlayerCareer && (
+                      <button
+                        type="button"
+                        disabled={!canSub}
+                        onClick={() => setSelectedPitchSubIdx(idx)}
+                        className={`px-2.5 py-1.5 rounded text-xs font-semibold whitespace-nowrap shrink-0 ${
+                          selectedPitchSubIdx === idx
+                            ? 'bg-cyan-400 text-[#070B19]'
+                            : canSub
+                            ? 'bg-white/10 hover:bg-white/20 text-white'
+                            : 'bg-white/5 text-slate-600 cursor-not-allowed'
+                        }`}
+                      >
+                        Sub
+                      </button>
+                    )}
                   </div>
                 );
               })}
