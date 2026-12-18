@@ -193,30 +193,30 @@ export function getSecurityTierMeta(security) {
   if (status === 'Key Starter') {
     return {
       status,
-      textClass: 'text-emerald-400',
-      barClass: 'bg-emerald-400',
+      textClass: 'text-[#00FF87]',
+      barClass: 'bg-[#00FF87]',
       summary: 'Locked into the Starting XI when fit.',
     };
   }
   if (status === 'Rotation') {
     return {
       status,
-      textClass: 'text-cyan-300',
-      barClass: 'bg-cyan-400',
+      textClass: 'text-[#F4F6F8]',
+      barClass: 'bg-[#F4F6F8]',
       summary: 'Regular rotation starts and guaranteed bench cameos.',
     };
   }
   if (status === 'Prospect') {
     return {
       status,
-      textClass: 'text-amber-300',
+      textClass: 'text-amber-400',
       barClass: 'bg-amber-400',
       summary: 'La Masia academy hopeful fighting for substitute minutes.',
     };
   }
   return {
     status,
-    textClass: 'text-rose-400',
+    textClass: 'text-rose-500',
     barClass: 'bg-rose-500',
     summary: 'At risk of a loan spell—raise form and training trust quickly.',
   };

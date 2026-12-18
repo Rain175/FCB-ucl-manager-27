@@ -42,19 +42,19 @@ export function getDifficultyProfile(rawDifficulty = DEFAULT_SETTINGS.difficulty
   const value = clampDifficulty(rawDifficulty);
 
   let tierLabel = 'Tactical Hard';
-  let colorClass = 'text-amber-300';
+  let colorClass = 'text-amber-400';
   if (value <= 30) {
     tierLabel = 'Casual';
-    colorClass = 'text-emerald-400';
+    colorClass = 'text-[#00FF87]';
   } else if (value <= 55) {
     tierLabel = 'Competitive';
-    colorClass = 'text-cyan-300';
+    colorClass = 'text-[#F4F6F8]';
   } else if (value <= 80) {
     tierLabel = 'Tactical Hard';
-    colorClass = 'text-amber-300';
+    colorClass = 'text-amber-400';
   } else {
     tierLabel = 'Camp Nou Nightmare';
-    colorClass = 'text-rose-400';
+    colorClass = 'text-rose-500';
   }
 
   // Opponent effective rating modifier (-1.9 on 25, +2.4 on 70, +4.5 on 92)

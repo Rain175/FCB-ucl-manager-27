@@ -69,9 +69,9 @@ export const PlayerShieldCard = ({
         aria-label={`${player.name}, ${player.position}, Rating ${displayOvr}`}
         className={`group relative flex flex-col items-center justify-between w-[96px] sm:w-[106px] px-2 pt-1.5 pb-1.5 rounded-t-xl rounded-b-[20px] bg-gradient-to-b ${style.outerBg} border ${
           selected
-            ? 'border-cyan-300 ring-2 ring-cyan-400/70 scale-105'
-            : `${style.border} hover:border-white/60 hover:-translate-y-0.5`
-        } shadow-lg shadow-black/60 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 ${className}`}
+            ? 'border-[#00FF87] ring-2 ring-[#00FF87]/80 scale-105'
+            : `${style.border} hover:border-[#F4F6F8]/80 hover:-translate-y-0.5`
+        } transition-transform duration-150 focus-visible:outline-2 focus-visible:outline-[#00FF87] ${className}`}
       >
         {/* Top Row: OVR + Pos + Crest + Flag */}
         <div className="w-full flex items-start justify-between gap-1">
@@ -106,7 +106,7 @@ export const PlayerShieldCard = ({
           {roleAffinity && roleAffinity !== 'Base' && (
             <span
               className={`text-[9px] font-[var(--font-mono)] font-bold ${
-                roleAffinity === 'Role++' ? 'text-cyan-300' : 'text-emerald-300'
+                roleAffinity === 'Role++' ? 'text-[#00FF87]' : 'text-[#F4F6F8]'
               }`}
             >
               {roleAffinity}
@@ -153,7 +153,7 @@ export const PlayerShieldCard = ({
               )}
             </div>
             {typeof fitness === 'number' && (
-              <div className="w-full h-1 rounded-full bg-white/10 overflow-hidden">
+              <div className="w-full h-1 bg-[#0A0C0E] overflow-hidden">
                 <div className={`h-full ${fitBarColor}`} style={{ width: `${Math.round(fitness)}%` }} />
               </div>
             )}
@@ -183,9 +183,9 @@ export const PlayerShieldCard = ({
       className={`relative flex flex-col justify-between ${
         isLarge ? 'w-56 p-4 rounded-t-2xl rounded-b-[32px]' : 'w-44 p-3 rounded-t-xl rounded-b-[26px]'
       } bg-gradient-to-b ${style.outerBg} border ${
-        selected ? 'border-cyan-300 ring-2 ring-cyan-400/70' : style.border
-      } shadow-xl shadow-black/50 transition-transform duration-150 ${
-        onClick ? 'cursor-pointer hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400' : ''
+        selected ? 'border-[#00FF87] ring-2 ring-[#00FF87]/80' : style.border
+      } transition-transform duration-150 ${
+        onClick ? 'cursor-pointer hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-[#00FF87]' : ''
       } ${className}`}
     >
       {/* Top Tier Label */}

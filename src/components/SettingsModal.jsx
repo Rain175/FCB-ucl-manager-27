@@ -17,24 +17,27 @@ export const SettingsModal = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#040712]/85 backdrop-blur-md p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0A0C0E]/92 p-4 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-labelledby="settings-modal-title"
     >
-      <div className="w-full max-w-2xl rounded-2xl border border-white/15 bg-[#0A1022] shadow-2xl overflow-hidden my-auto">
+      <div className="w-full max-w-2xl border border-[#262C33] bg-[#161A1E] telemetry-frame overflow-hidden my-auto">
         {/* Header */}
-        <div className="px-6 py-4 bg-[#070B19] border-b border-white/10 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
-            <Sliders className="w-5 h-5 text-cyan-300" />
+        <div className="px-6 py-4 bg-[#111418] border-b border-[#262C33] flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <Sliders className="w-5 h-5 text-[#00FF87] shrink-0" />
             <div>
+              <p className="text-[10px] font-[var(--font-mono)] uppercase tracking-[0.2em] text-[#00FF87]">
+                BROADCAST CONTROL // PARAMETERS
+              </p>
               <h2
                 id="settings-modal-title"
-                className="font-[var(--font-display)] text-2xl font-extrabold text-white leading-none"
+                className="font-[var(--font-display)] text-2xl sm:text-3xl font-black uppercase tracking-tight text-[#F4F6F8] leading-none mt-0.5"
               >
                 Career &amp; Matchday Settings
               </h2>
-              <p className="text-xs text-slate-400 mt-1">
+              <p className="text-xs text-[#7A8591] mt-1">
                 Tune difficulty stakes, simulation pace, and audio preferences
               </p>
             </div>
@@ -44,7 +47,7 @@ export const SettingsModal = ({
             type="button"
             onClick={onClose}
             aria-label="Close settings"
-            className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
+            className="p-2 rounded-[2px] border border-[#262C33] bg-[#161A1E] text-[#7A8591] hover:text-[#F4F6F8] hover:border-[#37404A] transition-colors duration-150"
           >
             <X className="w-5 h-5" />
           </button>
@@ -57,19 +60,21 @@ export const SettingsModal = ({
               <div>
                 <label
                   htmlFor="difficulty-slider"
-                  className="text-sm font-bold text-white block"
+                  className="text-sm font-bold text-[#F4F6F8] uppercase font-[var(--font-display)] tracking-wide text-lg block"
                 >
                   Difficulty &amp; Stakes Level
                 </label>
-                <p className="text-xs text-slate-400 mt-0.5">
+                <p className="text-xs text-[#7A8591] mt-0.5">
                   Scales rival intelligence, fatigue drain, injury risk, prize cash, and Board sack patience
                 </p>
               </div>
               <div className="text-right">
-                <span className={`font-[var(--font-display)] text-2xl font-extrabold tabular-nums ${diff.colorClass}`}>
+                <span className={`font-[var(--font-display)] text-3xl font-black tabular-nums ${diff.colorClass}`}>
                   {diff.value}/100
                 </span>
-                <p className={`text-xs font-semibold ${diff.colorClass}`}>{diff.tierLabel}</p>
+                <p className={`text-xs font-[var(--font-mono)] font-bold uppercase ${diff.colorClass}`}>
+                  {diff.tierLabel}
+                </p>
               </div>
             </div>
 
@@ -83,7 +88,7 @@ export const SettingsModal = ({
               onChange={(e) =>
                 onUpdateSettings({ difficulty: clampDifficulty(e.target.value) })
               }
-              className="w-full h-2 rounded-lg appearance-none cursor-pointer bg-[#070B19] accent-[#22D3EE]"
+              className="w-full h-2 rounded-[1px] appearance-none cursor-pointer bg-[#111418] border border-[#262C33] accent-[#00FF87]"
             />
 
             {/* Quick Presets */}
@@ -94,15 +99,16 @@ export const SettingsModal = ({
                   <button
                     key={preset.id}
                     type="button"
+                    data-active={isClose ? 'true' : 'false'}
                     onClick={() => onUpdateSettings({ difficulty: preset.value })}
-                    className={`px-3 py-2 rounded-lg border text-left transition-colors ${
+                    className={`broadcast-rail-hover px-3 py-2 rounded-[2px] border text-left transition-colors duration-150 ${
                       isClose
-                        ? 'bg-[#004D98]/35 border-cyan-400/60 text-white'
-                        : 'bg-[#070B19] border-white/10 text-slate-300 hover:border-white/25'
+                        ? 'bg-[#00FF87]/12 border-[#00FF87] text-[#F4F6F8]'
+                        : 'bg-[#111418] border-[#262C33] text-[#7A8591] hover:text-[#F4F6F8] hover:border-[#37404A]'
                     }`}
                   >
-                    <p className="text-xs font-semibold truncate">{preset.label}</p>
-                    <p className="text-[11px] font-[var(--font-mono)] text-slate-400 tabular-nums">
+                    <p className="text-xs font-bold truncate">{preset.label}</p>
+                    <p className="text-[11px] font-[var(--font-mono)] text-[#7A8591] tabular-nums">
                       {preset.value}/100
                     </p>
                   </button>
@@ -111,27 +117,27 @@ export const SettingsModal = ({
             </div>
 
             {/* Live Impact Breakdown */}
-            <div className="rounded-xl border border-white/10 bg-[#070B19] p-4 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-[var(--font-mono)] tabular-nums">
+            <div className="border border-[#262C33] bg-[#111418] p-4 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-[var(--font-mono)] tabular-nums">
               <div>
-                <span className="text-slate-400 block font-[var(--font-sans)]">Rival Edge</span>
-                <strong className={diff.oppRatingDelta > 0 ? 'text-rose-400' : 'text-emerald-400'}>
+                <span className="text-[#7A8591] block font-[var(--font-sans)] text-[11px]">Rival Edge</span>
+                <strong className={diff.oppRatingDelta > 0 ? 'text-rose-400' : 'text-[#00FF87]'}>
                   {diff.oppRatingDelta >= 0 ? `+${diff.oppRatingDelta}` : diff.oppRatingDelta} OVR
                 </strong>
               </div>
               <div>
-                <span className="text-slate-400 block font-[var(--font-sans)]">Key Highlights</span>
-                <strong className={diff.highlightSuccessDelta < 0 ? 'text-amber-300' : 'text-emerald-400'}>
+                <span className="text-[#7A8591] block font-[var(--font-sans)] text-[11px]">Key Highlights</span>
+                <strong className={diff.highlightSuccessDelta < 0 ? 'text-amber-400' : 'text-[#00FF87]'}>
                   {diff.highlightSuccessDelta >= 0
                     ? `+${diff.highlightSuccessDelta}%`
                     : `${diff.highlightSuccessDelta}%`}
                 </strong>
               </div>
               <div>
-                <span className="text-slate-400 block font-[var(--font-sans)]">Stamina Drain</span>
-                <strong className="text-cyan-300">{diff.staminaDrainMult}x</strong>
+                <span className="text-[#7A8591] block font-[var(--font-sans)] text-[11px]">Stamina Drain</span>
+                <strong className="text-[#F4F6F8]">{diff.staminaDrainMult}x</strong>
               </div>
               <div>
-                <span className="text-slate-400 block font-[var(--font-sans)]">
+                <span className="text-[#7A8591] block font-[var(--font-sans)] text-[11px]">
                   {isPlayerCareer ? 'Injury Fitness <' : 'Sack Below'}
                 </span>
                 <strong className="text-rose-400 inline-flex items-center gap-1">
@@ -143,19 +149,21 @@ export const SettingsModal = ({
           </div>
 
           {/* Matchday & Audio Controls */}
-          <div className="pt-4 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="pt-4 border-t border-[#262C33] grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <p className="text-xs font-semibold text-slate-300">Default Matchday Clock Speed</p>
-              <div className="flex items-center gap-1.5 bg-[#070B19] p-1 rounded-lg border border-white/10">
+              <p className="text-[11px] font-[var(--font-mono)] uppercase tracking-wider text-[#7A8591]">
+                Default Matchday Clock Speed
+              </p>
+              <div className="flex items-center gap-1.5 bg-[#111418] p-1 rounded-[2px] border border-[#262C33]">
                 {[1, 2, 4].map((spd) => (
                   <button
                     key={spd}
                     type="button"
                     onClick={() => onUpdateSettings({ defaultSimSpeed: spd })}
-                    className={`flex-1 py-2 text-xs font-semibold font-[var(--font-mono)] rounded-md transition-colors ${
+                    className={`flex-1 py-2 text-xs font-bold font-[var(--font-mono)] rounded-[2px] transition-colors duration-150 ${
                       settings.defaultSimSpeed === spd
-                        ? 'bg-[#004D98] text-white'
-                        : 'text-slate-400 hover:text-white'
+                        ? 'bg-[#00FF87] text-[#0A0C0E]'
+                        : 'text-[#7A8591] hover:text-[#F4F6F8]'
                     }`}
                   >
                     {spd}x
@@ -165,11 +173,13 @@ export const SettingsModal = ({
             </div>
 
             <div className="space-y-2">
-              <p className="text-xs font-semibold text-slate-300">Sound Effects</p>
+              <p className="text-[11px] font-[var(--font-mono)] uppercase tracking-wider text-[#7A8591]">
+                Sound Effects
+              </p>
               <button
                 type="button"
                 onClick={() => onUpdateSettings({ muted: !settings.muted })}
-                className="w-full py-2.5 px-4 rounded-lg border border-white/10 bg-[#070B19] hover:border-white/25 text-xs font-semibold text-white inline-flex items-center justify-center gap-2 transition-colors"
+                className="broadcast-rail-hover w-full py-2.5 px-4 rounded-[2px] border border-[#262C33] bg-[#111418] hover:border-[#37404A] text-xs font-semibold text-[#F4F6F8] inline-flex items-center justify-center gap-2 transition-colors duration-150"
               >
                 {settings.muted ? (
                   <>
@@ -178,7 +188,7 @@ export const SettingsModal = ({
                   </>
                 ) : (
                   <>
-                    <Volume2 className="w-4 h-4 text-emerald-400" />
+                    <Volume2 className="w-4 h-4 text-[#00FF87]" />
                     Audio On — Click to Mute
                   </>
                 )}
@@ -187,23 +197,23 @@ export const SettingsModal = ({
           </div>
 
           {/* Footer Actions */}
-          <div className="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+          <div className="pt-4 border-t border-[#262C33] flex flex-wrap items-center justify-between gap-3">
             <button
               type="button"
               onClick={() => {
                 onClose();
                 onOpenCareerSlots();
               }}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-cyan-300 text-xs font-semibold transition-colors"
+              className="broadcast-rail-hover inline-flex items-center gap-2 px-4 py-2 rounded-[2px] border border-[#262C33] bg-[#111418] hover:border-[#37404A] text-[#F4F6F8] text-xs font-semibold transition-colors duration-150"
             >
-              <Layers className="w-4 h-4" />
+              <Layers className="w-4 h-4 text-[#00FF87]" />
               Switch Career Slot
             </button>
 
             <button
               type="button"
               onClick={onClose}
-              className="px-5 py-2.5 rounded-lg bg-[#004D98] hover:bg-[#005BB5] text-white text-sm font-semibold transition-colors"
+              className="px-6 py-2.5 chamfer-sm bg-[#00FF87] hover:bg-[#33FF9F] text-[#0A0C0E] font-[var(--font-display)] text-sm font-black uppercase tracking-wider transition-colors duration-150"
             >
               Save &amp; Close
             </button>

@@ -2417,7 +2417,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#070B19] text-slate-100 flex flex-col">
+    <div className="min-h-screen bg-carbon-mesh text-[#F4F6F8] flex flex-col">
       {career && (
         <>
           <TopNav

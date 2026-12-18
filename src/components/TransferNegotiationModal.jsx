@@ -216,49 +216,52 @@ export const TransferNegotiationModal = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0A0C0E]/92 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="neg-modal-title"
     >
-      <div className="w-full max-w-5xl max-h-[92vh] rounded-xl border border-white/15 bg-[#0F172A] shadow-2xl flex flex-col overflow-hidden">
+      <div className="w-full max-w-5xl max-h-[92vh] border border-[#262C33] bg-[#161A1E] telemetry-frame flex flex-col overflow-hidden">
         {/* Header + 2-Step Indicator */}
-        <div className="px-6 py-4 bg-[#0A1022] border-b border-white/10 flex flex-wrap items-center justify-between gap-4">
+        <div className="px-6 py-4 bg-[#111418] border-b border-[#262C33] flex flex-wrap items-center justify-between gap-4">
           <div>
+            <p className="text-[10px] font-[var(--font-mono)] uppercase tracking-[0.2em] text-[#00FF87]">
+              TRANSFER DESK // DEAL ROOM
+            </p>
             <h2
               id="neg-modal-title"
-              className="font-[var(--font-display)] text-2xl font-bold text-white"
+              className="font-[var(--font-display)] text-2xl sm:text-3xl font-black uppercase tracking-tight text-[#F4F6F8] leading-none mt-0.5"
             >
               Transfer Negotiation · {player.name}
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-[#7A8591] mt-1 font-[var(--font-mono)]">
               {player.ovr} {player.position} · Age {player.age} · {meta.sellingClub} · Contract{' '}
               {meta.contractYearsLeft}y left · {meta.squadImportance}
             </p>
           </div>
 
           <div className="flex items-center gap-4">
-            <div className="hidden sm:flex items-center gap-2 text-xs font-semibold">
+            <div className="hidden sm:flex items-center gap-2 text-[11px] font-[var(--font-mono)] uppercase font-bold">
               <span
-                className={
+                className={`skew-badge px-2.5 py-1 ${
                   step === 'club'
-                    ? 'text-cyan-300'
-                    : 'text-emerald-400'
-                }
+                    ? 'bg-[#00FF87] text-[#0A0C0E]'
+                    : 'bg-[#161A1E] border border-[#00FF87]/50 text-[#00FF87]'
+                }`}
               >
-                Step A: Club Fee
+                <span className="skew-badge-inner">Step A: Club Fee</span>
               </span>
-              <ArrowRight className="w-3.5 h-3.5 text-slate-500" />
+              <ArrowRight className="w-3.5 h-3.5 text-[#7A8591]" />
               <span
-                className={
+                className={`skew-badge px-2.5 py-1 ${
                   step === 'player'
-                    ? 'text-cyan-300'
+                    ? 'bg-[#00FF87] text-[#0A0C0E]'
                     : step === 'done'
-                    ? 'text-emerald-400'
-                    : 'text-slate-500'
-                }
+                    ? 'bg-[#161A1E] border border-[#00FF87]/50 text-[#00FF87]'
+                    : 'bg-[#161A1E] border border-[#262C33] text-[#7A8591]'
+                }`}
               >
-                Step B: Player Terms
+                <span className="skew-badge-inner">Step B: Player Terms</span>
               </span>
             </div>
 
@@ -266,7 +269,7 @@ export const TransferNegotiationModal = ({
               type="button"
               onClick={onClose}
               aria-label="Close negotiation modal"
-              className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10"
+              className="p-2 rounded-[2px] border border-[#262C33] bg-[#161A1E] text-[#7A8591] hover:text-[#F4F6F8] hover:border-[#37404A] transition-colors duration-150"
             >
               <X className="w-4 h-4" />
             </button>
@@ -274,26 +277,26 @@ export const TransferNegotiationModal = ({
         </div>
 
         {/* Body Split: Left Controls | Right Negotiation History */}
-        <div className="flex-1 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 gap-0 divide-y lg:divide-y-0 lg:divide-x divide-white/10">
+        <div className="flex-1 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 gap-0 divide-y lg:divide-y-0 lg:divide-x divide-[#262C33]">
           {/* LEFT: Active Negotiation Controls */}
           <div className="lg:col-span-7 p-6 space-y-5">
             {/* Budget & Club Valuation Summary */}
-            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-white/10 text-xs">
-              <span>
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#262C33] text-xs">
+              <span className="text-[#7A8591]">
                 Available Budget{' '}
-                <strong className="font-[var(--font-mono)] tabular-nums text-emerald-400 text-sm">
+                <strong className="font-[var(--font-mono)] tabular-nums text-[#00FF87] text-sm ml-1">
                   €{budgetM.toFixed(1)}M
                 </strong>
               </span>
-              <span>
+              <span className="text-[#7A8591]">
                 Market Value{' '}
-                <strong className="font-[var(--font-mono)] tabular-nums text-white text-sm">
+                <strong className="font-[var(--font-mono)] tabular-nums text-[#F4F6F8] text-sm ml-1">
                   €{player.marketValueM}M
                 </strong>
               </span>
-              <span>
+              <span className="text-[#7A8591]">
                 Current Wage{' '}
-                <strong className="font-[var(--font-mono)] tabular-nums text-slate-300">
+                <strong className="font-[var(--font-mono)] tabular-nums text-[#F4F6F8] ml-1">
                   €{meta.currentWageK}K/wk
                 </strong>
               </span>
@@ -303,21 +306,21 @@ export const TransferNegotiationModal = ({
             {step === 'club' && (
               <div className="space-y-4">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="font-[var(--font-display)] text-lg font-bold text-white inline-flex items-center gap-2">
-                    <Handshake className="w-4 h-4 text-cyan-300" />
+                  <h3 className="font-[var(--font-display)] text-xl font-black uppercase tracking-tight text-[#F4F6F8] inline-flex items-center gap-2">
+                    <Handshake className="w-4 h-4 text-[#00FF87]" />
                     Step A: Negotiate with {meta.sellingClub}
                   </h3>
-                  <span className="font-[var(--font-mono)] tabular-nums text-xs text-slate-300">
+                  <span className="font-[var(--font-mono)] tabular-nums text-xs text-[#7A8591]">
                     Round {clubRound}/4 · Patience {clubPatience}%
                   </span>
                 </div>
 
                 {/* Patience Bar */}
-                <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                <div className="w-full h-1.5 rounded-[1px] bg-[#262C33] overflow-hidden">
                   <div
-                    className={`h-full transition-all ${
+                    className={`h-full transition-all duration-150 ${
                       clubPatience >= 60
-                        ? 'bg-emerald-400'
+                        ? 'bg-[#00FF87]'
                         : clubPatience >= 35
                         ? 'bg-amber-400'
                         : 'bg-rose-500'
@@ -329,10 +332,13 @@ export const TransferNegotiationModal = ({
                 {/* Cash Offer Slider + Input */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-xs">
-                    <label htmlFor="cash-fee-input" className="font-semibold text-slate-200">
+                    <label
+                      htmlFor="cash-fee-input"
+                      className="font-[var(--font-mono)] uppercase tracking-wider text-[#7A8591]"
+                    >
                       Cash Transfer Fee (€M)
                     </label>
-                    <span className="font-[var(--font-mono)] tabular-nums text-cyan-300">
+                    <span className="font-[var(--font-mono)] tabular-nums text-amber-400 font-semibold">
                       Club Asking: €{currentAskingM}M
                     </span>
                   </div>
@@ -345,7 +351,7 @@ export const TransferNegotiationModal = ({
                       step={1}
                       value={Math.min(sliderMaxCash, cashOfferM)}
                       onChange={(e) => setCashOfferM(Number(e.target.value))}
-                      className="flex-1 accent-[#22D3EE]"
+                      className="flex-1 accent-[#00FF87]"
                     />
                     <input
                       id="cash-fee-input"
@@ -354,21 +360,24 @@ export const TransferNegotiationModal = ({
                       max={500}
                       value={cashOfferM}
                       onChange={(e) => setCashOfferM(Math.max(0, Number(e.target.value)))}
-                      className="w-24 px-2.5 py-1.5 rounded-lg bg-[#0A1022] border border-white/15 text-sm font-[var(--font-mono)] tabular-nums text-white text-right focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+                      className="w-24 px-2.5 py-1.5 rounded-[2px] bg-[#111418] border border-[#262C33] text-sm font-[var(--font-mono)] tabular-nums text-[#F4F6F8] text-right focus-visible:outline-none focus-visible:border-[#00FF87]"
                     />
                   </div>
                 </div>
 
                 {/* Optional Swap Player */}
                 <div className="space-y-2">
-                  <label htmlFor="swap-player-select" className="block text-xs font-semibold text-slate-200">
+                  <label
+                    htmlFor="swap-player-select"
+                    className="block text-[11px] font-[var(--font-mono)] uppercase tracking-wider text-[#7A8591]"
+                  >
                     Optional Player-Plus-Cash Swap (Reserves Only)
                   </label>
                   <select
                     id="swap-player-select"
                     value={swapPlayerId}
                     onChange={(e) => setSwapPlayerId(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg bg-[#0A1022] border border-white/15 text-xs sm:text-sm text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+                    className="w-full px-3 py-2 rounded-[2px] bg-[#111418] border border-[#262C33] text-xs sm:text-sm text-[#F4F6F8] focus-visible:outline-none focus-visible:border-[#00FF87]"
                   >
                     <option value="">No Swap Player (Cash Fee Only)</option>
                     {swappableReserves.map((res) => (
@@ -381,19 +390,19 @@ export const TransferNegotiationModal = ({
                 </div>
 
                 {/* Package Summary */}
-                <div className="p-3.5 rounded-lg bg-[#0A1022] border border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs font-[var(--font-mono)] tabular-nums">
-                  <span className="text-slate-300">
+                <div className="p-3.5 border border-[#262C33] bg-[#111418] flex flex-wrap items-center justify-between gap-2 text-xs font-[var(--font-mono)] tabular-nums">
+                  <span className="text-[#7A8591]">
                     Total Deal Value:{' '}
-                    <strong className="text-white text-sm">€{totalPackageM.toFixed(1)}M</strong>
+                    <strong className="text-[#00FF87] text-sm ml-1">€{totalPackageM.toFixed(1)}M</strong>
                   </span>
-                  <span className="text-slate-400">
+                  <span className="text-[#7A8591]">
                     Cash: €{cashOfferM.toFixed(1)}M
                     {selectedSwapPlayer ? ` + Swap: €${swapCreditM}M` : ''}
                   </span>
                 </div>
 
                 {exceedsBudget && (
-                  <div className="p-3 rounded-lg bg-rose-950/60 border border-rose-400/40 text-xs text-rose-200 flex items-center gap-2">
+                  <div className="p-3 border border-rose-500/60 bg-rose-500/10 text-xs text-rose-300 flex items-center gap-2">
                     <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
                     <span>
                       Cash offer (€{cashOfferM.toFixed(1)}M) exceeds your available transfer budget (€
@@ -406,7 +415,7 @@ export const TransferNegotiationModal = ({
                   type="button"
                   disabled={exceedsBudget || cashOfferM <= 0}
                   onClick={handleSubmitClubOffer}
-                  className="w-full py-3 px-4 rounded-lg bg-[#004D98] hover:bg-[#005BB5] disabled:bg-white/5 disabled:text-slate-500 disabled:cursor-not-allowed text-white text-sm font-semibold transition-colors"
+                  className="w-full py-3 px-4 chamfer-sm bg-[#00FF87] hover:bg-[#33FF9F] disabled:bg-[#111418] disabled:text-[#7A8591] disabled:border disabled:border-[#262C33] disabled:cursor-not-allowed text-[#0A0C0E] font-[var(--font-display)] text-base font-black uppercase tracking-wider transition-colors duration-150"
                 >
                   Submit Offer to {meta.sellingClub}
                 </button>
@@ -416,40 +425,43 @@ export const TransferNegotiationModal = ({
             {/* STEP B: PLAYER CONTRACT NEGOTIATION */}
             {step === 'player' && (
               <div className="space-y-4">
-                <div className="p-3 rounded-lg bg-emerald-950/40 border border-emerald-400/35 text-xs text-emerald-200">
+                <div className="p-3 border border-[#00FF87]/50 bg-[#00FF87]/10 text-xs font-[var(--font-mono)] text-[#00FF87]">
                   Club Fee Agreed: €{agreedCashM.toFixed(1)}M
                   {agreedSwapObj ? ` + ${agreedSwapObj.shortName}` : ''} with {meta.sellingClub}.
                 </div>
 
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="font-[var(--font-display)] text-lg font-bold text-white inline-flex items-center gap-2">
-                    <UserCheck className="w-4 h-4 text-cyan-300" />
+                  <h3 className="font-[var(--font-display)] text-xl font-black uppercase tracking-tight text-[#F4F6F8] inline-flex items-center gap-2">
+                    <UserCheck className="w-4 h-4 text-[#00FF87]" />
                     Step B: Personal Terms with {player.shortName}
                   </h3>
-                  <span className="font-[var(--font-mono)] tabular-nums text-xs text-slate-300">
+                  <span className="font-[var(--font-mono)] tabular-nums text-xs text-[#7A8591]">
                     Round {playerRound}/3 · Patience {playerPatience}%
                   </span>
                 </div>
 
-                <div className="text-xs text-slate-300 space-y-1">
+                <div className="text-xs text-[#F4F6F8] space-y-1">
                   <p>
                     Barça Prestige:{' '}
-                    <strong className="text-cyan-300 font-[var(--font-mono)]">
+                    <strong className="text-[#00FF87] font-[var(--font-mono)]">
                       {prestigeScore}/99
                     </strong>{' '}
                     · Expected Role:{' '}
-                    <strong className="text-white">{preferredRole}</strong>
+                    <strong className="text-[#F4F6F8]">{preferredRole}</strong>
                   </p>
-                  <p className="text-slate-400">{positionComparisonText}</p>
+                  <p className="text-[#7A8591]">{positionComparisonText}</p>
                 </div>
 
                 {/* Wage Offer Slider */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-xs">
-                    <label htmlFor="wage-offer-input" className="font-semibold text-slate-200">
+                    <label
+                      htmlFor="wage-offer-input"
+                      className="font-[var(--font-mono)] uppercase tracking-wider text-[#7A8591]"
+                    >
                       Weekly Wage Offer (€K/week)
                     </label>
-                    <span className="font-[var(--font-mono)] tabular-nums text-slate-400">
+                    <span className="font-[var(--font-mono)] tabular-nums text-[#7A8591]">
                       Current: €{meta.currentWageK}K/wk
                     </span>
                   </div>
@@ -461,7 +473,7 @@ export const TransferNegotiationModal = ({
                       step={5}
                       value={offeredWageK}
                       onChange={(e) => setOfferedWageK(Number(e.target.value))}
-                      className="flex-1 accent-[#22D3EE]"
+                      className="flex-1 accent-[#00FF87]"
                     />
                     <input
                       id="wage-offer-input"
@@ -471,24 +483,26 @@ export const TransferNegotiationModal = ({
                       step={5}
                       value={offeredWageK}
                       onChange={(e) => setOfferedWageK(Math.max(40, Number(e.target.value)))}
-                      className="w-24 px-2.5 py-1.5 rounded-lg bg-[#0A1022] border border-white/15 text-sm font-[var(--font-mono)] tabular-nums text-white text-right focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+                      className="w-24 px-2.5 py-1.5 rounded-[2px] bg-[#111418] border border-[#262C33] text-sm font-[var(--font-mono)] tabular-nums text-[#F4F6F8] text-right focus-visible:outline-none focus-visible:border-[#00FF87]"
                     />
                   </div>
                 </div>
 
                 {/* Contract Length */}
                 <div className="space-y-1.5">
-                  <span className="block text-xs font-semibold text-slate-200">Contract Length</span>
+                  <span className="block text-[11px] font-[var(--font-mono)] uppercase tracking-wider text-[#7A8591]">
+                    Contract Length
+                  </span>
                   <div className="grid grid-cols-4 gap-2">
                     {[2, 3, 4, 5].map((yr) => (
                       <button
                         key={yr}
                         type="button"
                         onClick={() => setOfferedYears(yr)}
-                        className={`py-2 rounded-lg text-xs font-semibold border transition-colors ${
+                        className={`py-2 rounded-[2px] text-xs font-[var(--font-mono)] font-bold uppercase border transition-colors duration-150 ${
                           offeredYears === yr
-                            ? 'bg-[#004D98] border-cyan-400 text-white'
-                            : 'bg-[#0A1022] border-white/10 text-slate-300 hover:text-white'
+                            ? 'bg-[#00FF87] border-[#00FF87] text-[#0A0C0E]'
+                            : 'bg-[#111418] border-[#262C33] text-[#7A8591] hover:text-[#F4F6F8]'
                         }`}
                       >
                         {yr} Years
@@ -499,17 +513,19 @@ export const TransferNegotiationModal = ({
 
                 {/* Squad Role */}
                 <div className="space-y-1.5">
-                  <span className="block text-xs font-semibold text-slate-200">Squad Role</span>
+                  <span className="block text-[11px] font-[var(--font-mono)] uppercase tracking-wider text-[#7A8591]">
+                    Squad Role
+                  </span>
                   <div className="grid grid-cols-3 gap-2">
                     {['Starter', 'Rotation', 'Prospect'].map((role) => (
                       <button
                         key={role}
                         type="button"
                         onClick={() => setOfferedRole(role)}
-                        className={`py-2 rounded-lg text-xs font-semibold border transition-colors ${
+                        className={`py-2 rounded-[2px] text-xs font-[var(--font-mono)] font-bold uppercase border transition-colors duration-150 ${
                           offeredRole === role
-                            ? 'bg-[#A50044] border-[#D4AF37]/70 text-white'
-                            : 'bg-[#0A1022] border-white/10 text-slate-300 hover:text-white'
+                            ? 'bg-[#00FF87] border-[#00FF87] text-[#0A0C0E]'
+                            : 'bg-[#111418] border-[#262C33] text-[#7A8591] hover:text-[#F4F6F8]'
                         }`}
                       >
                         {role}
@@ -521,7 +537,7 @@ export const TransferNegotiationModal = ({
                 <button
                   type="button"
                   onClick={handleSubmitPlayerContract}
-                  className="w-full py-3 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition-colors"
+                  className="w-full py-3 px-4 chamfer-sm bg-[#00FF87] hover:bg-[#33FF9F] text-[#0A0C0E] font-[var(--font-display)] text-base font-black uppercase tracking-wider transition-colors duration-150"
                 >
                   Present Contract to {player.shortName}
                 </button>
@@ -531,12 +547,12 @@ export const TransferNegotiationModal = ({
             {/* DEAL COMPLETED */}
             {step === 'done' && (
               <div className="py-6 text-center space-y-4">
-                <CheckCircle2 className="w-12 h-12 text-emerald-400 mx-auto" />
+                <CheckCircle2 className="w-12 h-12 text-[#00FF87] mx-auto" />
                 <div>
-                  <h3 className="font-[var(--font-display)] text-2xl font-bold text-white">
+                  <h3 className="font-[var(--font-display)] text-3xl font-black uppercase tracking-tight text-[#F4F6F8]">
                     Transfer Completed!
                   </h3>
-                  <p className="text-sm text-slate-300 mt-1">
+                  <p className="text-sm text-[#7A8591] mt-1">
                     {player.name} joined FC Barcelona for €{agreedCashM.toFixed(1)}M
                     {agreedSwapObj ? ` + ${agreedSwapObj.shortName}` : ''} on a {offeredYears}-year{' '}
                     {offeredRole} deal (€{offeredWageK}K/wk).
@@ -545,7 +561,7 @@ export const TransferNegotiationModal = ({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-6 py-2.5 rounded-lg bg-[#004D98] hover:bg-[#005BB5] text-white text-sm font-semibold"
+                  className="px-6 py-2.5 chamfer-sm bg-[#00FF87] hover:bg-[#33FF9F] text-[#0A0C0E] font-[var(--font-display)] text-sm font-black uppercase tracking-wider transition-colors duration-150"
                 >
                   Return to Transfers
                 </button>
@@ -557,17 +573,17 @@ export const TransferNegotiationModal = ({
               <div className="py-6 text-center space-y-4">
                 <XCircle className="w-12 h-12 text-rose-400 mx-auto" />
                 <div>
-                  <h3 className="font-[var(--font-display)] text-2xl font-bold text-white">
+                  <h3 className="font-[var(--font-display)] text-3xl font-black uppercase tracking-tight text-[#F4F6F8]">
                     Talks Broken Down
                   </h3>
-                  <p className="text-sm text-slate-300 mt-1">
+                  <p className="text-sm text-[#7A8591] mt-1">
                     Negotiations for {player.name} collapsed. No transfer budget was spent, and talks are paused until the next transfer window.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-6 py-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-sm font-semibold"
+                  className="px-6 py-2.5 chamfer-sm border border-[#262C33] bg-[#111418] hover:border-[#37404A] text-[#F4F6F8] font-[var(--font-display)] text-sm font-black uppercase tracking-wider transition-colors duration-150"
                 >
                   Close Negotiation Room
                 </button>
@@ -576,23 +592,23 @@ export const TransferNegotiationModal = ({
           </div>
 
           {/* RIGHT: Negotiation History */}
-          <div className="lg:col-span-5 p-6 bg-[#0A1022]/60 flex flex-col">
-            <h3 className="font-[var(--font-display)] text-lg font-bold text-white mb-3">
+          <div className="lg:col-span-5 p-6 bg-[#111418] flex flex-col">
+            <h3 className="font-[var(--font-display)] text-xl font-black uppercase tracking-tight text-[#F4F6F8] mb-3">
               Negotiation History
             </h3>
             <div className="flex-1 max-h-[380px] overflow-y-auto space-y-2.5 pr-1">
               {history.map((item) => {
                 const style =
                   item.sender === 'barca'
-                    ? 'bg-[#004D98]/25 border-cyan-400/35 text-slate-100'
+                    ? 'bg-[#00FF87]/10 border-[#00FF87]/40 text-[#F4F6F8]'
                     : item.sender === 'club'
-                    ? 'bg-[#0F172A] border-white/10 text-slate-200'
+                    ? 'bg-[#161A1E] border-[#262C33] text-[#F4F6F8]/90'
                     : item.sender === 'player'
-                    ? 'bg-[#A50044]/20 border-[#D4AF37]/35 text-slate-100'
-                    : 'bg-emerald-950/40 border-emerald-400/30 text-emerald-200';
+                    ? 'bg-amber-500/10 border-amber-400/40 text-[#F4F6F8]'
+                    : 'bg-[#00FF87]/15 border-[#00FF87]/50 text-[#00FF87]';
 
                 return (
-                  <div key={item.id} className={`p-3 rounded-lg border text-xs leading-relaxed ${style}`}>
+                  <div key={item.id} className={`p-3 border text-xs leading-relaxed ${style}`}>
                     {item.text}
                   </div>
                 );

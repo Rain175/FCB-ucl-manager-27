@@ -46,24 +46,27 @@ export const LettersModal = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#040712]/90 backdrop-blur-md p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0A0C0E]/92 p-4 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-labelledby="letters-modal-title"
     >
-      <div className="w-full max-w-4xl rounded-2xl border border-[#D4AF37]/35 bg-[#0A1022] shadow-2xl overflow-hidden my-auto">
+      <div className="w-full max-w-4xl border border-[#262C33] bg-[#161A1E] telemetry-frame overflow-hidden my-auto">
         {/* Header */}
-        <div className="px-6 py-4 bg-[#070B19] border-b border-white/10 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
-            <Mail className="w-5 h-5 text-[#F3D26A]" />
+        <div className="px-6 py-4 bg-[#111418] border-b border-[#262C33] flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <Mail className="w-5 h-5 text-amber-400 shrink-0" />
             <div>
+              <p className="text-[10px] font-[var(--font-mono)] uppercase tracking-[0.2em] text-[#00FF87]">
+                CORRESPONDENCE // MILESTONE INBOX
+              </p>
               <h2
                 id="letters-modal-title"
-                className="font-[var(--font-display)] text-2xl font-extrabold text-white leading-none"
+                className="font-[var(--font-display)] text-2xl sm:text-3xl font-black uppercase tracking-tight text-[#F4F6F8] leading-none mt-0.5"
               >
                 Mail · Letters From Elena ({unlockedLetterIds.length}/8)
               </h2>
-              <p className="text-xs text-slate-400 mt-1">
+              <p className="text-xs text-[#7A8591] mt-1">
                 Complete Manager milestones to unlock all 8 letters — select any locked letter to view its required task.
               </p>
             </div>
@@ -78,7 +81,7 @@ export const LettersModal = ({
               onClose();
             }}
             aria-label="Close mail"
-            className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
+            className="p-2 rounded-[2px] border border-[#262C33] bg-[#161A1E] text-[#7A8591] hover:text-[#F4F6F8] hover:border-[#37404A] transition-colors duration-150"
           >
             <X className="w-5 h-5" />
           </button>
@@ -86,7 +89,7 @@ export const LettersModal = ({
 
         <div className="grid grid-cols-1 md:grid-cols-12 min-h-[480px]">
           {/* Left: 8 Milestone Letters Index */}
-          <div className="md:col-span-5 border-b md:border-b-0 md:border-r border-white/10 bg-[#070B19]/60 divide-y divide-white/5 max-h-[520px] overflow-y-auto">
+          <div className="md:col-span-5 border-b md:border-b-0 md:border-r border-[#262C33] bg-[#111418] divide-y divide-[#262C33] max-h-[520px] overflow-y-auto">
             {MILESTONE_LETTERS.map((letter) => {
               const unlocked = unlockedSet.has(letter.id);
               const unread = unreadSet.has(letter.id);
@@ -101,63 +104,66 @@ export const LettersModal = ({
                 <button
                   key={letter.id}
                   type="button"
+                  data-active={active ? 'true' : 'false'}
                   onClick={() => handleSelectLetter(letter)}
-                  className={`w-full text-left px-4 py-3.5 flex items-start gap-3 transition-colors ${
-                    active
-                      ? 'bg-[#004D98]/25'
-                      : unlocked
-                      ? 'hover:bg-white/5'
-                      : 'hover:bg-white/[0.04]'
+                  className={`broadcast-rail-hover w-full text-left px-4 py-3.5 flex items-start gap-3 transition-colors duration-150 ${
+                    active ? 'bg-[#161A1E]' : 'hover:bg-[#161A1E]/70'
                   }`}
                 >
                   <div className="pt-0.5 shrink-0">
                     {!unlocked ? (
-                      <Lock className="w-4 h-4 text-slate-400" />
+                      <Lock className="w-4 h-4 text-[#7A8591]" />
                     ) : unread ? (
-                      <Mail className="w-4 h-4 text-[#F3D26A]" />
+                      <Mail className="w-4 h-4 text-amber-400" />
                     ) : (
-                      <MailOpen className="w-4 h-4 text-cyan-300" />
+                      <MailOpen className="w-4 h-4 text-[#00FF87]" />
                     )}
                   </div>
 
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2 text-xs">
-                      <span className="font-[var(--font-mono)] text-slate-400 tabular-nums">
+                      <span className="font-[var(--font-mono)] text-[#7A8591] uppercase tabular-nums">
                         Letter 0{letter.number}
                       </span>
                       {unlocked && unread ? (
-                        <span className="text-[11px] font-bold text-[#F3D26A]">Unread</span>
+                        <span className="skew-badge bg-amber-400 text-[#0A0C0E] px-1.5 py-0.5 text-[10px] font-[var(--font-mono)] font-bold uppercase">
+                          <span className="skew-badge-inner">Unread</span>
+                        </span>
                       ) : !unlocked ? (
-                        <span className="text-[11px] font-[var(--font-mono)] tabular-nums text-slate-400">
+                        <span className="text-[10px] font-[var(--font-mono)] uppercase tabular-nums text-[#7A8591]">
                           Locked
                         </span>
                       ) : (
-                        <span className="text-[11px] font-medium text-emerald-400">Unlocked</span>
+                        <span className="text-[10px] font-[var(--font-mono)] font-bold uppercase text-[#00FF87]">
+                          Unlocked
+                        </span>
                       )}
                     </div>
 
                     <p
                       className={`text-sm font-semibold mt-0.5 truncate ${
-                        unlocked ? 'text-white' : 'text-slate-200'
+                        unlocked ? 'text-[#F4F6F8]' : 'text-[#F4F6F8]/80'
                       }`}
                     >
                       {unlocked ? letter.title : 'Locked · Complete Task to Unlock'}
                     </p>
 
-                    <p className="text-xs text-slate-300 mt-1 leading-snug">
-                      <span className="text-slate-400">Task: </span>
-                      {letter.milestoneLabel}
+                    <p className="text-xs text-[#7A8591] mt-1 leading-snug">
+                      <span className="text-[#7A8591] font-[var(--font-mono)] uppercase text-[10px] mr-1">
+                        TASK:
+                      </span>
+                      <span className="text-[#F4F6F8]/85">{letter.milestoneLabel}</span>
                     </p>
 
                     {!unlocked && prog && (
                       <div className="mt-2 space-y-1">
-                        <div className="flex items-center justify-between text-[11px] font-[var(--font-mono)] tabular-nums text-slate-400">
+                        <div className="flex items-center justify-between text-[11px] font-[var(--font-mono)] tabular-nums text-[#7A8591]">
                           <span>{prog.label}</span>
-                          <span>{pct}%</span>
+                          <span className="text-[#00FF87]">{pct}%</span>
                         </div>
-                        <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+                        <div className="h-1.5 w-full rounded-[1px] bg-[#262C33] overflow-hidden">
                           <div
-                            className="h-full bg-cyan-400/80 transition-all"
+                            className="h-full bg-[#00FF87] transition-all duration-150"
                             style={{ width: `${pct}%` }}
                           />
                         </div>
@@ -170,34 +176,34 @@ export const LettersModal = ({
           </div>
 
           {/* Right: Letter Reading Surface */}
-          <div className="md:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6 bg-[#0D1529]">
+          <div className="md:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6 bg-[#161A1E]">
             {isSelectedUnlocked ? (
               <>
                 <div className="space-y-5">
-                  <div className="border-b border-white/10 pb-4">
-                    <p className="text-xs font-[var(--font-mono)] text-[#F3D26A]">
+                  <div className="border-b border-[#262C33] pb-4">
+                    <p className="text-[11px] font-[var(--font-mono)] uppercase tracking-wider text-amber-400">
                       Letter 0{activeLetter.number} of 08 · {activeLetter.location}
                     </p>
-                    <h3 className="font-[var(--font-display)] text-2xl sm:text-3xl font-bold text-white mt-1.5 leading-tight">
+                    <h3 className="font-[var(--font-display)] text-3xl font-black uppercase tracking-tight text-[#F4F6F8] mt-1.5 leading-tight">
                       {activeLetter.title}
                     </h3>
-                    <p className="text-xs text-slate-400 mt-1">
-                      Milestone: {activeLetter.milestoneLabel}
+                    <p className="text-xs text-[#7A8591] mt-1 font-[var(--font-mono)]">
+                      MILESTONE: {activeLetter.milestoneLabel}
                     </p>
                   </div>
 
-                  <div className="space-y-4 text-sm sm:text-[15px] text-slate-200 leading-relaxed max-w-[65ch]">
+                  <div className="space-y-4 text-sm sm:text-[15px] text-[#F4F6F8]/90 leading-relaxed max-w-[65ch]">
                     {activeLetter.paragraphs.map((para, idx) => (
                       <p key={idx}>{para}</p>
                     ))}
                   </div>
 
-                  <p className="pt-2 text-sm font-semibold text-[#F3D26A] italic">
+                  <p className="pt-2 text-sm font-semibold text-amber-400 italic">
                     — {activeLetter.signOff}
                   </p>
                 </div>
 
-                <div className="flex items-center justify-end gap-3 pt-4 border-t border-white/10">
+                <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#262C33]">
                   <button
                     type="button"
                     onClick={() => {
@@ -206,7 +212,7 @@ export const LettersModal = ({
                       }
                       onClose();
                     }}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#004D98] hover:bg-[#005BB5] text-white text-sm font-semibold transition-colors"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 chamfer-sm bg-[#00FF87] hover:bg-[#33FF9F] text-[#0A0C0E] font-[var(--font-display)] text-sm font-black uppercase tracking-wider transition-colors duration-150"
                   >
                     <Check className="w-4 h-4" />
                     {isSelectedUnread ? 'Mark Read & Continue' : 'Close Letter'}
@@ -216,34 +222,36 @@ export const LettersModal = ({
             ) : (
               <div className="my-auto max-w-md mx-auto w-full space-y-5 py-6">
                 <div className="text-center space-y-2.5">
-                  <div className="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto">
-                    <Lock className="w-6 h-6 text-[#F3D26A]" />
+                  <div className="w-12 h-12 rounded-[2px] bg-[#111418] border border-[#262C33] flex items-center justify-center mx-auto">
+                    <Lock className="w-5 h-5 text-amber-400" />
                   </div>
-                  <p className="text-xs font-[var(--font-mono)] uppercase tracking-wider text-slate-400">
+                  <p className="text-[11px] font-[var(--font-mono)] uppercase tracking-[0.18em] text-[#7A8591]">
                     Letter 0{activeLetter.number} of 08 · Locked
                   </p>
-                  <h3 className="font-[var(--font-display)] text-2xl font-bold text-white">
+                  <h3 className="font-[var(--font-display)] text-3xl font-black uppercase tracking-tight text-[#F4F6F8]">
                     Unlock Task Required
                   </h3>
                 </div>
 
-                <div className="rounded-xl border border-white/10 bg-[#070B19]/75 p-4 space-y-3">
+                <div className="border border-[#262C33] bg-[#111418] telemetry-frame p-4 space-y-3">
                   <div>
-                    <p className="text-xs font-medium text-slate-400">Task to Unlock</p>
-                    <p className="text-sm sm:text-base font-semibold text-[#F3D26A] mt-1 leading-snug">
+                    <p className="text-[10px] font-[var(--font-mono)] uppercase tracking-wider text-[#7A8591]">
+                      Task to Unlock
+                    </p>
+                    <p className="text-sm sm:text-base font-semibold text-amber-400 mt-1 leading-snug">
                       {activeLetter.milestoneLabel}
                     </p>
                   </div>
 
                   {activeProgress && (
-                    <div className="pt-2 border-t border-white/10 space-y-2">
+                    <div className="pt-2 border-t border-[#262C33] space-y-2">
                       <div className="flex items-center justify-between text-xs font-[var(--font-mono)] tabular-nums">
-                        <span className="text-slate-300">{activeProgress.label}</span>
-                        <span className="text-cyan-300 font-semibold">{activePct}%</span>
+                        <span className="text-[#F4F6F8]">{activeProgress.label}</span>
+                        <span className="text-[#00FF87] font-bold">{activePct}%</span>
                       </div>
-                      <div className="h-2 w-full rounded-full bg-white/10 overflow-hidden">
+                      <div className="h-2 w-full rounded-[1px] bg-[#262C33] overflow-hidden">
                         <div
-                          className="h-full bg-gradient-to-r from-[#004D98] to-cyan-400 transition-all"
+                          className="h-full bg-[#00FF87] transition-all duration-150"
                           style={{ width: `${activePct}%` }}
                         />
                       </div>
@@ -251,7 +259,7 @@ export const LettersModal = ({
                   )}
                 </div>
 
-                <p className="text-xs text-slate-400 text-center leading-relaxed">
+                <p className="text-xs text-[#7A8591] text-center leading-relaxed">
                   Complete this Manager Career milestone to receive Elena&apos;s letter in your Mail inbox.
                 </p>
               </div>

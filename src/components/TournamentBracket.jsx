@@ -35,10 +35,10 @@ const ROUNDS_ORDER = ['R16', 'QF', 'SF', 'FINAL'];
 const WEEKDAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
 
 const COMP_LABEL = {
-  UCL: { name: 'Champions League', short: 'UCL', colorClass: 'text-cyan-300' },
-  LA_LIGA: { name: 'La Liga', short: 'LIGA', colorClass: 'text-[#F3D26A]' },
-  COPA_DEL_REY: { name: 'Copa del Rey', short: 'COPA', colorClass: 'text-emerald-400' },
-  SUPERCOPA: { name: 'Supercopa de España', short: 'SC', colorClass: 'text-amber-300' },
+  UCL: { name: 'Champions League', short: 'UCL', colorClass: 'text-[#00FF87]' },
+  LA_LIGA: { name: 'La Liga', short: 'LIGA', colorClass: 'text-[#F4F6F8]' },
+  COPA_DEL_REY: { name: 'Copa del Rey', short: 'COPA', colorClass: 'text-[#00FF87]' },
+  SUPERCOPA: { name: 'Supercopa de España', short: 'SC', colorClass: 'text-amber-400' },
 };
 
 const TRAINING_META = {
@@ -46,33 +46,33 @@ const TRAINING_META = {
     label: 'Sharpness & Finishing',
     short: 'Sharpness',
     effect: '+3 Sharpness · +3 XP · -5 Fit',
-    colorClass: 'text-amber-300',
-    bgClass: 'bg-amber-500/15 border-amber-400/35',
-    icon: <Flame className="w-3.5 h-3.5 text-amber-300 shrink-0" />,
+    colorClass: 'text-amber-400',
+    bgClass: 'bg-[#1C2127] border-amber-400/50',
+    icon: <Flame className="w-3.5 h-3.5 text-amber-400 shrink-0" />,
   },
   tactical: {
     label: 'FC IQ Tactical Pressing',
     short: 'Tactical',
     effect: '+2 Sharp · +3 XP · +1 Morale · -4 Fit',
-    colorClass: 'text-cyan-300',
-    bgClass: 'bg-cyan-500/15 border-cyan-400/35',
-    icon: <Sparkles className="w-3.5 h-3.5 text-cyan-300 shrink-0" />,
+    colorClass: 'text-[#00FF87]',
+    bgClass: 'bg-[#1C2127] border-[#00FF87]/60',
+    icon: <Sparkles className="w-3.5 h-3.5 text-[#00FF87] shrink-0" />,
   },
   recovery: {
     label: 'Recovery & Active Rest',
     short: 'Recovery',
     effect: '+9 Fitness · -2 Sharpness',
-    colorClass: 'text-emerald-300',
-    bgClass: 'bg-emerald-500/15 border-emerald-400/35',
-    icon: <HeartPulse className="w-3.5 h-3.5 text-emerald-300 shrink-0" />,
+    colorClass: 'text-[#00FF87]',
+    bgClass: 'bg-[#1C2127] border-[#00FF87]/60',
+    icon: <HeartPulse className="w-3.5 h-3.5 text-[#00FF87] shrink-0" />,
   },
   youth: {
     label: 'La Masia Youth Accelerator',
     short: 'Youth',
     effect: '+6 XP (U23) · +2 Sharp · -4 Fit',
-    colorClass: 'text-[#FDE68A]',
-    bgClass: 'bg-[#D4AF37]/15 border-[#D4AF37]/40',
-    icon: <TrendingUp className="w-3.5 h-3.5 text-[#FDE68A] shrink-0" />,
+    colorClass: 'text-[#F4F6F8]',
+    bgClass: 'bg-[#1C2127] border-[#F4F6F8]/50',
+    icon: <TrendingUp className="w-3.5 h-3.5 text-[#F4F6F8] shrink-0" />,
   },
 };
 
@@ -117,7 +117,6 @@ export const TournamentBracket = ({
   );
   const [selectedDate, setSelectedDate] = useState(currentDate);
 
-  // Sync month tab & selected date automatically if currentDate moves into a new month or season
   useEffect(() => {
     const key = `${curYear}-${String(curMonth).padStart(2, '0')}`;
     if (seasonMonths.some((m) => m.key === key)) {
@@ -154,7 +153,6 @@ export const TournamentBracket = ({
   const seasonEndDate = `${seasonStartYear + 1}-06-30`;
   const readyForSeasonRollover = currentDate >= seasonEndDate && nextEvent.type === 'SEASON_END';
 
-  // Inspector data for selectedDate
   const inspectorHeader = formatInspectorDateHeader(selectedDate);
   const selectedFixture = fixtureByDate.get(selectedDate) ?? null;
   const selectedTraining = trainingSchedule[selectedDate] ?? null;
@@ -184,9 +182,9 @@ export const TournamentBracket = ({
       return (
         <div
           key={`${round}-placeholder-${placeholderIndex}`}
-          className="rounded-lg border border-dashed border-white/10 bg-[#0A1022]/60 p-3 text-xs text-slate-500"
+          className="border border-dashed border-[#262C33] bg-[#111418] p-3 text-xs text-[#7A8591]"
         >
-          <p className="font-semibold text-slate-400">{getRoundLabel(round)}</p>
+          <p className="font-[var(--font-display)] font-bold uppercase text-[#F4F6F8]">{getRoundLabel(round)}</p>
           <p className="mt-1">Awaiting qualified clubs</p>
         </div>
       );
@@ -204,15 +202,15 @@ export const TournamentBracket = ({
     return (
       <div
         key={tie.id}
-        className={`rounded-lg border p-3 transition-colors ${
+        className={`border p-3 transition-colors duration-150 ${
           isBarcaTie
-            ? 'bg-[#004D98]/20 border-cyan-400/50'
-            : 'bg-[#0F172A] border-white/10'
+            ? 'bg-[#1C2127] border-[#00FF87]/70'
+            : 'bg-[#161A1E] border-[#262C33]'
         }`}
       >
-        <div className="flex items-center justify-between text-[11px] text-slate-400 mb-1.5">
+        <div className="flex items-center justify-between text-[10px] font-[var(--font-mono)] uppercase tracking-wider text-[#7A8591] mb-1.5">
           <span>{isFinal ? 'Single-Match Final' : 'Two-Leg Tie'}</span>
-          <span className="font-[var(--font-mono)]">
+          <span className={isBarcaTie ? 'text-[#00FF87] font-bold' : ''}>
             {tie.winnerId
               ? tie.decidedByPenalties
                 ? `FT · ${tie.penaltySummary}`
@@ -234,34 +232,34 @@ export const TournamentBracket = ({
               <BarcaCrest className="w-4 h-4 shrink-0" />
             ) : (
               <span
-                className="w-4 h-4 rounded-full flex items-center justify-center text-[8px] font-bold text-white shrink-0 border border-white/20"
+                className="w-4 h-4 rounded-[2px] flex items-center justify-center text-[8px] font-bold text-white shrink-0 border border-white/20"
                 style={{ backgroundColor: home?.primaryColor ?? '#1E293B' }}
               >
                 {home?.shortCode.slice(0, 2)}
               </span>
             )}
-            <span className="text-xs sm:text-sm font-semibold text-white truncate">
+            <span className="text-xs sm:text-sm font-semibold text-[#F4F6F8] truncate">
               {home?.name}
             </span>
-            <span className="text-[10px] font-[var(--font-mono)] text-slate-400">
+            <span className="text-[10px] font-[var(--font-mono)] text-[#7A8591]">
               {homeOvr}
             </span>
           </div>
 
           <div className="flex items-center gap-1.5 font-[var(--font-mono)] tabular-nums text-xs shrink-0">
             {!isFinal && tie.leg1Played && (
-              <span className="text-slate-400">({tie.leg1HomeGoals}</span>
+              <span className="text-[#7A8591]">({tie.leg1HomeGoals}</span>
             )}
             {!isFinal && tie.leg2Played && (
-              <span className="text-slate-400">+{tie.leg2HomeGoals})</span>
+              <span className="text-[#7A8591]">+{tie.leg2HomeGoals})</span>
             )}
-            <span className="text-sm font-bold text-white w-5 text-right">
+            <span className="text-sm font-bold text-[#F4F6F8] w-5 text-right">
               {tie.leg1Played ? agg.homeAgg : '-'}
             </span>
           </div>
         </div>
 
-        <div className="h-px bg-white/10 my-0.5" />
+        <div className="h-px bg-[#262C33] my-0.5" />
 
         {/* Away Team */}
         <div
@@ -274,28 +272,28 @@ export const TournamentBracket = ({
               <BarcaCrest className="w-4 h-4 shrink-0" />
             ) : (
               <span
-                className="w-4 h-4 rounded-full flex items-center justify-center text-[8px] font-bold text-white shrink-0 border border-white/20"
+                className="w-4 h-4 rounded-[2px] flex items-center justify-center text-[8px] font-bold text-white shrink-0 border border-white/20"
                 style={{ backgroundColor: away?.primaryColor ?? '#1E293B' }}
               >
                 {away?.shortCode.slice(0, 2)}
               </span>
             )}
-            <span className="text-xs sm:text-sm font-semibold text-white truncate">
+            <span className="text-xs sm:text-sm font-semibold text-[#F4F6F8] truncate">
               {away?.name}
             </span>
-            <span className="text-[10px] font-[var(--font-mono)] text-slate-400">
+            <span className="text-[10px] font-[var(--font-mono)] text-[#7A8591]">
               {awayOvr}
             </span>
           </div>
 
           <div className="flex items-center gap-1.5 font-[var(--font-mono)] tabular-nums text-xs shrink-0">
             {!isFinal && tie.leg1Played && (
-              <span className="text-slate-400">({tie.leg1AwayGoals}</span>
+              <span className="text-[#7A8591]">({tie.leg1AwayGoals}</span>
             )}
             {!isFinal && tie.leg2Played && (
-              <span className="text-slate-400">+{tie.leg2AwayGoals})</span>
+              <span className="text-[#7A8591]">+{tie.leg2AwayGoals})</span>
             )}
-            <span className="text-sm font-bold text-white w-5 text-right">
+            <span className="text-sm font-bold text-[#F4F6F8] w-5 text-right">
               {tie.leg1Played ? agg.awayAgg : '-'}
             </span>
           </div>
@@ -307,12 +305,15 @@ export const TournamentBracket = ({
   return (
     <section className="max-w-[1440px] mx-auto px-4 sm:px-6 py-5 space-y-5">
       {/* Mode Switch + Season Summary Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="border-b border-[#262C33] pb-4 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-[var(--font-display)] text-2xl sm:text-3xl font-bold tracking-tight text-white">
-            Season Calendar & Competitions ({seasonLabel})
+          <p className="text-[10px] font-[var(--font-mono)] uppercase tracking-[0.18em] text-[#00FF87]">
+            Competition &amp; Fixture Command
+          </p>
+          <h1 className="font-[var(--font-display)] text-3xl sm:text-4xl font-black uppercase tracking-tight text-[#F4F6F8] leading-none mt-1">
+            Season Calendar &amp; Competitions ({seasonLabel})
           </h1>
-          <p className="text-xs sm:text-sm text-slate-400 mt-0.5">
+          <p className="text-xs sm:text-sm font-[var(--font-mono)] text-[#7A8591] mt-1 tabular-nums">
             La Liga {laLigaWon}W-{laLigaDrawn}D-{laLigaLost}L ({laLigaPoints} pts · {laLigaPlayed} GP) ·{' '}
             {campaignPhase === 'LEAGUE_PHASE'
               ? `UCL League Phase MD ${currentMatchday}/8`
@@ -321,12 +322,14 @@ export const TournamentBracket = ({
           </p>
         </div>
 
-        <div className="flex items-center gap-1 p-1 rounded-lg bg-[#0F172A] border border-white/10 overflow-x-auto">
+        <div className="flex items-center border border-[#262C33] bg-[#111418] overflow-x-auto">
           <button
             type="button"
             onClick={() => setViewMode('calendar')}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-md whitespace-nowrap transition-colors ${
-              viewMode === 'calendar' ? 'bg-[#004D98] text-white' : 'text-slate-400 hover:text-white'
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2.5 font-[var(--font-display)] text-sm font-bold uppercase tracking-wider whitespace-nowrap border-b-2 transition-colors duration-150 ${
+              viewMode === 'calendar'
+                ? 'bg-[#161A1E] text-[#00FF87] border-[#00FF87]'
+                : 'text-[#7A8591] hover:text-[#F4F6F8] border-transparent'
             }`}
           >
             <CalendarDays className="w-3.5 h-3.5" />
@@ -335,8 +338,10 @@ export const TournamentBracket = ({
           <button
             type="button"
             onClick={() => setViewMode('league')}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-md whitespace-nowrap transition-colors ${
-              viewMode === 'league' ? 'bg-[#004D98] text-white' : 'text-slate-400 hover:text-white'
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2.5 font-[var(--font-display)] text-sm font-bold uppercase tracking-wider whitespace-nowrap border-b-2 transition-colors duration-150 ${
+              viewMode === 'league'
+                ? 'bg-[#161A1E] text-[#00FF87] border-[#00FF87]'
+                : 'text-[#7A8591] hover:text-[#F4F6F8] border-transparent'
             }`}
           >
             <TableProperties className="w-3.5 h-3.5" />
@@ -345,8 +350,10 @@ export const TournamentBracket = ({
           <button
             type="button"
             onClick={() => setViewMode('knockout')}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-md whitespace-nowrap transition-colors ${
-              viewMode === 'knockout' ? 'bg-[#004D98] text-white' : 'text-slate-400 hover:text-white'
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2.5 font-[var(--font-display)] text-sm font-bold uppercase tracking-wider whitespace-nowrap border-b-2 transition-colors duration-150 ${
+              viewMode === 'knockout'
+                ? 'bg-[#161A1E] text-[#00FF87] border-[#00FF87]'
+                : 'text-[#7A8591] hover:text-[#F4F6F8] border-transparent'
             }`}
           >
             <GitBranch className="w-3.5 h-3.5" />
@@ -355,472 +362,438 @@ export const TournamentBracket = ({
         </div>
       </div>
 
-      {/* EA FC STYLE MONTHLY CALENDAR & TRAINING SCHEDULER */}
+      {/* MONTHLY CALENDAR & TRAINING SCHEDULER */}
       {viewMode === 'calendar' && (
-        <div
-          className="relative rounded-2xl overflow-hidden border border-white/10 shadow-2xl"
-          style={{
-            background:
-              'radial-gradient(circle at 82% 28%, rgba(22, 101, 78, 0.55) 0%, rgba(10, 32, 34, 0.92) 48%, rgba(7, 15, 28, 0.98) 100%)',
-          }}
-        >
-          {/* Subtle atmospheric geometric pitch facet lines */}
-          <svg
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 w-full h-full opacity-15"
-            viewBox="0 0 1200 700"
-            preserveAspectRatio="none"
-          >
-            <path
-              d="M620 0 L790 210 L1080 120 M790 210 L710 470 L980 680 M710 470 L1180 410"
-              fill="none"
-              stroke="rgba(167, 243, 208, 0.35)"
-              strokeWidth="2"
-            />
-          </svg>
+        <div className="telemetry-frame border border-[#262C33] bg-[#161A1E] p-4 sm:p-5 space-y-5">
+          {/* TOP BAR: Month Strip + Monthly Training Controls */}
+          <div className="flex flex-wrap items-center justify-between gap-4 pb-3 border-b border-[#262C33]">
+            <div className="flex items-center gap-1 overflow-x-auto max-w-full pb-1 sm:pb-0">
+              <button
+                type="button"
+                onClick={() => handleStepMonth(-1)}
+                disabled={activeMonthIdx <= 0}
+                aria-label="Previous month"
+                className="p-1.5 rounded-[2px] border border-[#262C33] bg-[#111418] text-[#7A8591] hover:text-[#F4F6F8] disabled:opacity-30 shrink-0"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
 
-          <div className="relative z-10 p-4 sm:p-6 space-y-5">
-            {/* TOP BAR: Month Strip (July -> June) + Monthly Training Controls */}
-            <div className="flex flex-wrap items-center justify-between gap-4 pb-3 border-b border-white/10">
-              <div className="flex items-center gap-1.5 overflow-x-auto max-w-full pb-1 sm:pb-0">
-                <button
-                  type="button"
-                  onClick={() => handleStepMonth(-1)}
-                  disabled={activeMonthIdx <= 0}
-                  aria-label="Previous month"
-                  className="p-1.5 rounded text-slate-300 hover:text-white hover:bg-white/10 disabled:opacity-30 shrink-0"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-
-                <div className="flex items-center gap-1 sm:gap-2 overflow-x-auto">
-                  {seasonMonths.map((m) => {
-                    const isActive = m.key === activeMonthObj.key;
-                    const isCurrentMonth = m.year === curYear && m.month === curMonth;
-                    return (
-                      <button
-                        key={m.key}
-                        type="button"
-                        onClick={() => {
-                          setSelectedMonthKey(m.key);
-                          if (isCurrentMonth) {
-                            setSelectedDate(currentDate);
-                          } else {
-                            setSelectedDate(`${m.key}-01`);
-                          }
-                        }}
-                        className={`px-2.5 py-1.5 text-xs sm:text-sm whitespace-nowrap shrink-0 rounded transition-colors ${
-                          isActive
-                            ? 'text-white font-bold bg-white/10'
-                            : isCurrentMonth
-                            ? 'text-emerald-300 hover:text-white font-medium'
-                            : 'text-slate-400 hover:text-slate-200 font-medium'
-                        }`}
-                      >
-                        {m.label}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => handleStepMonth(1)}
-                  disabled={activeMonthIdx >= seasonMonths.length - 1}
-                  aria-label="Next month"
-                  className="p-1.5 rounded text-slate-300 hover:text-white hover:bg-white/10 disabled:opacity-30 shrink-0"
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
+              <div className="flex items-center gap-1 overflow-x-auto">
+                {seasonMonths.map((m) => {
+                  const isActive = m.key === activeMonthObj.key;
+                  const isCurrentMonth = m.year === curYear && m.month === curMonth;
+                  return (
+                    <button
+                      key={m.key}
+                      type="button"
+                      onClick={() => {
+                        setSelectedMonthKey(m.key);
+                        if (isCurrentMonth) {
+                          setSelectedDate(currentDate);
+                        } else {
+                          setSelectedDate(`${m.key}-01`);
+                        }
+                      }}
+                      className={`px-2.5 py-1.5 font-[var(--font-display)] text-sm font-bold uppercase tracking-wider whitespace-nowrap shrink-0 rounded-[2px] border transition-colors duration-150 ${
+                        isActive
+                          ? 'bg-[#00FF87] text-[#0A0C0E] border-[#00FF87]'
+                          : isCurrentMonth
+                          ? 'bg-[#111418] text-[#00FF87] border-[#262C33]'
+                          : 'bg-[#111418] text-[#7A8591] hover:text-[#F4F6F8] border-transparent'
+                      }`}
+                    >
+                      {m.label}
+                    </button>
+                  );
+                })}
               </div>
 
-              {/* Monthly Training Plan Quick Actions */}
-              <div className="flex flex-wrap items-center gap-2 shrink-0">
-                <span className="text-xs text-slate-300 font-[var(--font-mono)] tabular-nums mr-1">
-                  {scheduledCountInMonth} session{scheduledCountInMonth === 1 ? '' : 's'} planned
-                </span>
+              <button
+                type="button"
+                onClick={() => handleStepMonth(1)}
+                disabled={activeMonthIdx >= seasonMonths.length - 1}
+                aria-label="Next month"
+                className="p-1.5 rounded-[2px] border border-[#262C33] bg-[#111418] text-[#7A8591] hover:text-[#F4F6F8] disabled:opacity-30 shrink-0"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Monthly Training Plan Quick Actions */}
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <span className="text-xs text-[#7A8591] font-[var(--font-mono)] tabular-nums mr-1">
+                {scheduledCountInMonth} session{scheduledCountInMonth === 1 ? '' : 's'} planned
+              </span>
+              <button
+                type="button"
+                onClick={() => onAutoScheduleMonth(activeMonthObj.year, activeMonthObj.month)}
+                className="chamfer-sm inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#00FF87] hover:bg-[#F4F6F8] text-[#0A0C0E] font-[var(--font-display)] text-sm font-extrabold uppercase tracking-wider whitespace-nowrap transition-colors duration-150"
+              >
+                <Wand2 className="w-3.5 h-3.5" />
+                Auto-Schedule {activeMonthObj.label}
+              </button>
+              {scheduledCountInMonth > 0 && (
                 <button
                   type="button"
-                  onClick={() => onAutoScheduleMonth(activeMonthObj.year, activeMonthObj.month)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-emerald-600/85 hover:bg-emerald-500 text-white text-xs font-semibold whitespace-nowrap transition-colors"
+                  onClick={() => onClearMonthTraining(activeMonthObj.year, activeMonthObj.month)}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[2px] border border-[#262C33] bg-[#111418] hover:border-rose-500/60 text-[#7A8591] hover:text-rose-400 text-xs font-semibold uppercase tracking-wider whitespace-nowrap transition-colors duration-150"
                 >
-                  <Wand2 className="w-3.5 h-3.5" />
-                  Auto-Schedule {activeMonthObj.label}
+                  <Trash2 className="w-3.5 h-3.5" />
+                  Clear
                 </button>
-                {scheduledCountInMonth > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => onClearMonthTraining(activeMonthObj.year, activeMonthObj.month)}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-medium whitespace-nowrap transition-colors"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                    Clear
-                  </button>
+              )}
+            </div>
+          </div>
+
+          {lastTrainingReport && (
+            <div className="px-4 py-2.5 bg-[#111418] border border-[#00FF87]/50 text-xs sm:text-sm text-[#F4F6F8]">
+              {lastTrainingReport}
+            </div>
+          )}
+
+          {/* MAIN SPLIT: Left Day Inspector + Right 7-Column Calendar Grid */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+            {/* LEFT SIDEBAR INSPECTOR */}
+            <div className="lg:col-span-4 xl:col-span-3 border border-[#262C33] bg-[#111418] p-4 flex flex-col justify-between gap-6 text-center">
+              <div className="space-y-4">
+                <div className="border-b border-[#262C33] pb-3">
+                  <p className="font-[var(--font-display)] text-2xl font-extrabold uppercase tracking-tight text-[#F4F6F8]">
+                    {inspectorHeader.topLine}
+                  </p>
+                  <p className="text-xs text-[#7A8591] font-[var(--font-mono)] tabular-nums mt-0.5">
+                    {inspectorHeader.yearLine}
+                    {selectedIsToday && <span className="text-[#00FF87] font-bold"> · TODAY</span>}
+                  </p>
+                </div>
+
+                {selectedFixture ? (
+                  <div className="space-y-3 pt-1">
+                    <p
+                      className={`text-xs font-[var(--font-mono)] uppercase tracking-widest font-bold ${
+                        COMP_LABEL[selectedFixture.competition].colorClass
+                      }`}
+                    >
+                      {COMP_LABEL[selectedFixture.competition].name}
+                    </p>
+
+                    <div className="flex justify-center">
+                      <div
+                        className="w-20 h-20 rounded-[2px] flex items-center justify-center border border-[#262C33]"
+                        style={{ backgroundColor: selectedFixture.opponentColor }}
+                      >
+                        <span className="font-[var(--font-display)] text-3xl font-black text-white tracking-wider">
+                          {selectedFixture.opponentShortCode}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div>
+                      <p className="font-[var(--font-display)] text-2xl font-extrabold uppercase text-[#F4F6F8]">
+                        {selectedFixture.isHome ? 'vs' : '@'} {selectedFixture.opponentName}
+                      </p>
+                      <p className="text-xs text-[#7A8591] font-[var(--font-mono)] mt-0.5">
+                        {selectedFixture.roundLabel} · OVR {selectedFixture.opponentOvr} ·{' '}
+                        {selectedFixture.isHome ? 'Camp Nou (H)' : 'Away (A)'}
+                      </p>
+                      {selectedFixture.played && (
+                        <p className="mt-2 font-[var(--font-mono)] tabular-nums text-base font-bold text-[#00FF87]">
+                          Result: {selectedFixture.barcaGoals} – {selectedFixture.oppGoals}
+                          {selectedFixture.penaltySummary
+                            ? ` (${selectedFixture.penaltySummary})`
+                            : ''}{' '}
+                          {selectedFixture.barcaWonMatch ??
+                          selectedFixture.barcaGoals > selectedFixture.oppGoals
+                            ? 'W'
+                            : selectedFixture.barcaGoals === selectedFixture.oppGoals &&
+                              !selectedFixture.decidedByPenalties
+                            ? 'D'
+                            : 'L'}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-3 pt-1">
+                    <p
+                      className={`text-xs font-[var(--font-mono)] uppercase tracking-widest font-bold ${
+                        selectedTraining
+                          ? TRAINING_META[selectedTraining].colorClass
+                          : selectedIsDeadline
+                          ? 'text-amber-400'
+                          : 'text-[#7A8591]'
+                      }`}
+                    >
+                      {selectedTraining
+                        ? 'Scheduled Training'
+                        : selectedIsDeadline
+                        ? 'Transfer Deadline Day'
+                        : 'Training & Preparation'}
+                    </p>
+
+                    <div className="flex justify-center">
+                      <div className="w-20 h-20 rounded-[2px] bg-[#161A1E] border border-[#262C33] flex items-center justify-center">
+                        <BarcaCrest className="w-14 h-14" />
+                      </div>
+                    </div>
+
+                    <div>
+                      <p className="font-[var(--font-display)] text-2xl font-extrabold uppercase text-[#F4F6F8]">
+                        {selectedTraining
+                          ? TRAINING_META[selectedTraining].label
+                          : selectedIsDeadline
+                          ? 'Window Deadline'
+                          : 'FC Barcelona'}
+                      </p>
+                      <p className="text-xs text-[#7A8591] mt-1 font-[var(--font-mono)]">
+                        {selectedTraining
+                          ? TRAINING_META[selectedTraining].effect
+                          : selectedIsPast
+                          ? 'Completed day'
+                          : 'Click a drill below to schedule this day'}
+                      </p>
+                    </div>
+                  </div>
                 )}
+
+                {/* Per-Day Training Scheduler */}
+                {selectedCanScheduleTraining && (
+                  <div className="pt-3 border-t border-[#262C33] space-y-2 text-left">
+                    <div className="flex items-center justify-between text-[11px] font-[var(--font-mono)] uppercase text-[#7A8591]">
+                      <span className="font-bold">Schedule Training</span>
+                      {selectedTraining && (
+                        <button
+                          type="button"
+                          onClick={() => onSetTrainingForDate(selectedDate, null)}
+                          className="text-rose-400 hover:text-rose-300 font-bold"
+                        >
+                          Clear
+                        </button>
+                      )}
+                    </div>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      {['sharpness', 'tactical', 'recovery', 'youth'].map((focus) => {
+                        const meta = TRAINING_META[focus];
+                        const active = selectedTraining === focus;
+                        return (
+                          <button
+                            key={focus}
+                            type="button"
+                            onClick={() =>
+                              onSetTrainingForDate(selectedDate, active ? null : focus)
+                            }
+                            className={`flex items-center gap-1.5 px-2.5 py-2 rounded-[2px] border text-xs font-semibold transition-colors duration-150 whitespace-nowrap ${
+                              active
+                                ? `${meta.bgClass} text-[#F4F6F8]`
+                                : 'bg-[#161A1E] border-[#262C33] text-[#7A8591] hover:text-[#F4F6F8]'
+                            }`}
+                          >
+                            {meta.icon}
+                            <span className="truncate">{meta.short}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* Primary Action Buttons */}
+                <div className="pt-2 space-y-2">
+                  {selectedFixture && !selectedFixture.played && selectedDate <= currentDate ? (
+                    <button
+                      type="button"
+                      onClick={onGoToMatchday}
+                      className="chamfer-sm w-full py-2.5 px-4 bg-[#00FF87] hover:bg-[#F4F6F8] text-[#0A0C0E] font-[var(--font-display)] text-base font-extrabold uppercase tracking-wider inline-flex items-center justify-center gap-2 transition-colors duration-150"
+                    >
+                      <Play className="w-4 h-4 fill-current" />
+                      Play Match
+                    </button>
+                  ) : selectedDate > currentDate ? (
+                    <button
+                      type="button"
+                      onClick={() => onAdvanceToDate(selectedDate)}
+                      className="chamfer-sm w-full py-2.5 px-4 bg-[#F4F6F8] hover:bg-[#00FF87] text-[#0A0C0E] font-[var(--font-display)] text-base font-extrabold uppercase tracking-wider inline-flex items-center justify-center gap-2 transition-colors duration-150"
+                    >
+                      <FastForward className="w-4 h-4" />
+                      {selectedFixture ? 'Advance to Matchday' : 'Sim to Selected Date'}
+                    </button>
+                  ) : readyForSeasonRollover ? (
+                    <button
+                      type="button"
+                      onClick={onStartNewSeason}
+                      className="chamfer-sm w-full py-2.5 px-4 bg-[#00FF87] hover:bg-[#F4F6F8] text-[#0A0C0E] font-[var(--font-display)] text-base font-extrabold uppercase tracking-wider transition-colors duration-150"
+                    >
+                      Start {getSeasonLabel(seasonStartYear + 1)}
+                    </button>
+                  ) : nextEvent.type === 'MATCH_TODAY' ? (
+                    <button
+                      type="button"
+                      onClick={onGoToMatchday}
+                      className="chamfer-sm w-full py-2.5 px-4 bg-[#00FF87] hover:bg-[#F4F6F8] text-[#0A0C0E] font-[var(--font-display)] text-base font-extrabold uppercase tracking-wider inline-flex items-center justify-center gap-2 transition-colors duration-150"
+                    >
+                      <Play className="w-4 h-4 fill-current" />
+                      {nextEvent.label}
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={onAdvanceCalendar}
+                      className="chamfer-sm w-full py-2.5 px-4 bg-[#F4F6F8] hover:bg-[#00FF87] text-[#0A0C0E] font-[var(--font-display)] text-base font-extrabold uppercase tracking-wider inline-flex items-center justify-center gap-2 transition-colors duration-150"
+                    >
+                      <FastForward className="w-4 h-4" />
+                      Continue · {nextEvent.label}
+                    </button>
+                  )}
+
+                  {!readyForSeasonRollover && nextEvent.type !== 'MATCH_TODAY' && (
+                    <button
+                      type="button"
+                      onClick={onAdvanceOneDay}
+                      className="w-full py-2 px-4 rounded-[2px] border border-[#262C33] bg-[#161A1E] hover:border-[#00FF87] text-[#F4F6F8] text-xs font-[var(--font-mono)] font-bold uppercase tracking-wider inline-flex items-center justify-center gap-1.5 transition-colors duration-150"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      Advance 1 Day
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* Bottom Transfer Window Countdown Block */}
+              <div className="pt-4 border-t border-[#262C33] space-y-1">
+                <p
+                  className={`text-[11px] font-[var(--font-mono)] uppercase tracking-wider font-bold ${
+                    windowStatus.isOpen ? 'text-[#00FF87]' : 'text-amber-400'
+                  }`}
+                >
+                  {windowStatus.isOpen ? 'Transfer Window Open' : 'Transfer Window Closed'}
+                </p>
+                <p className="font-[var(--font-display)] text-4xl font-black text-[#F4F6F8] tabular-nums leading-none">
+                  {windowStatus.countdownDays} {windowStatus.countdownDays === 1 ? 'Day' : 'Days'}
+                </p>
+                <p className="text-[11px] text-[#7A8591] font-[var(--font-mono)]">
+                  {windowStatus.isOpen
+                    ? 'Until Window Closes'
+                    : `Until ${windowStatus.reopenMonthName} Window Opens`}
+                </p>
               </div>
             </div>
 
-            {lastTrainingReport && (
-              <div className="px-4 py-2.5 rounded-lg bg-[#0A1D24]/80 border border-emerald-400/30 text-xs sm:text-sm text-emerald-100">
-                {lastTrainingReport}
-              </div>
-            )}
-
-            {/* MAIN EA FC SPLIT: Left Day Inspector + Right 7-Column Calendar Grid */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-              {/* LEFT SIDEBAR INSPECTOR */}
-              <div className="lg:col-span-4 xl:col-span-3 flex flex-col justify-between gap-6 px-2 py-2 text-center">
-                {/* Top: Date + Competition/Event + Crest */}
-                <div className="space-y-4">
-                  <div>
-                    <p className="font-[var(--font-display)] text-lg sm:text-xl font-bold tracking-wide text-white">
-                      {inspectorHeader.topLine}
-                    </p>
-                    <p className="text-sm text-slate-300 font-[var(--font-mono)] tabular-nums">
-                      {inspectorHeader.yearLine}
-                      {selectedIsToday && <span className="text-emerald-300"> · Today</span>}
-                    </p>
-                  </div>
-
-                  {selectedFixture ? (
-                    <div className="space-y-3 pt-2">
-                      <p
-                        className={`text-base font-semibold ${
-                          COMP_LABEL[selectedFixture.competition].colorClass
-                        }`}
-                      >
-                        {COMP_LABEL[selectedFixture.competition].name}
-                      </p>
-
-                      {/* Opponent Club Emblem */}
-                      <div className="flex justify-center">
-                        <div
-                          className="w-24 h-24 rounded-full flex items-center justify-center border-2 border-white/25 shadow-lg"
-                          style={{ backgroundColor: selectedFixture.opponentColor }}
-                        >
-                          <span className="font-[var(--font-display)] text-2xl font-extrabold text-white tracking-wider">
-                            {selectedFixture.opponentShortCode}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div>
-                        <p className="font-[var(--font-display)] text-2xl font-bold text-white">
-                          {selectedFixture.isHome ? 'vs' : '@'} {selectedFixture.opponentName}
-                        </p>
-                        <p className="text-xs text-slate-300 mt-0.5">
-                          {selectedFixture.roundLabel} · OVR {selectedFixture.opponentOvr} ·{' '}
-                          {selectedFixture.isHome ? 'Camp Nou (H)' : 'Away (A)'}
-                        </p>
-                        {selectedFixture.played && (
-                          <p className="mt-2 font-[var(--font-mono)] tabular-nums text-base font-bold text-emerald-300">
-                            Result: {selectedFixture.barcaGoals} – {selectedFixture.oppGoals}
-                            {selectedFixture.penaltySummary
-                              ? ` (${selectedFixture.penaltySummary})`
-                              : ''}{' '}
-                            {selectedFixture.barcaWonMatch ??
-                            selectedFixture.barcaGoals > selectedFixture.oppGoals
-                              ? 'W'
-                              : selectedFixture.barcaGoals === selectedFixture.oppGoals &&
-                                !selectedFixture.decidedByPenalties
-                              ? 'D'
-                              : 'L'}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="space-y-3 pt-2">
-                      <p
-                        className={`text-base font-semibold ${
-                          selectedTraining
-                            ? TRAINING_META[selectedTraining].colorClass
-                            : selectedIsDeadline
-                            ? 'text-amber-300'
-                            : 'text-slate-300'
-                        }`}
-                      >
-                        {selectedTraining
-                          ? 'Scheduled Training'
-                          : selectedIsDeadline
-                          ? 'Transfer Deadline Day'
-                          : 'Training & Preparation'}
-                      </p>
-
-                      <div className="flex justify-center">
-                        <div className="w-24 h-24 rounded-full bg-[#091822]/90 border border-white/15 flex items-center justify-center shadow-lg">
-                          <BarcaCrest className="w-16 h-16" />
-                        </div>
-                      </div>
-
-                      <div>
-                        <p className="font-[var(--font-display)] text-2xl font-bold text-white">
-                          {selectedTraining
-                            ? TRAINING_META[selectedTraining].label
-                            : selectedIsDeadline
-                            ? 'Window Deadline'
-                            : 'FC Barcelona'}
-                        </p>
-                        <p className="text-xs text-slate-300 mt-1">
-                          {selectedTraining
-                            ? TRAINING_META[selectedTraining].effect
-                            : selectedIsPast
-                            ? 'Completed day'
-                            : 'Click a drill below to schedule this day'}
-                        </p>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Per-Day Training Scheduler (for any upcoming non-match day) */}
-                  {selectedCanScheduleTraining && (
-                    <div className="pt-3 border-t border-white/10 space-y-2 text-left">
-                      <div className="flex items-center justify-between text-xs text-slate-300">
-                        <span className="font-semibold">Schedule Day Training</span>
-                        {selectedTraining && (
-                          <button
-                            type="button"
-                            onClick={() => onSetTrainingForDate(selectedDate, null)}
-                            className="text-rose-300 hover:text-rose-200 font-medium"
-                          >
-                            Clear (Rest)
-                          </button>
-                        )}
-                      </div>
-                      <div className="grid grid-cols-2 gap-1.5">
-                        {['sharpness', 'tactical', 'recovery', 'youth'].map((focus) => {
-                          const meta = TRAINING_META[focus];
-                          const active = selectedTraining === focus;
-                          return (
-                            <button
-                              key={focus}
-                              type="button"
-                              onClick={() =>
-                                onSetTrainingForDate(selectedDate, active ? null : focus)
-                              }
-                              className={`flex items-center gap-1.5 px-2.5 py-2 rounded-md border text-xs font-semibold transition-colors whitespace-nowrap ${
-                                active
-                                  ? `${meta.bgClass} text-white`
-                                  : 'bg-black/25 border-white/10 text-slate-300 hover:bg-white/10'
-                              }`}
-                            >
-                              {meta.icon}
-                              <span className="truncate">{meta.short}</span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Primary Action Buttons */}
-                  <div className="pt-2 space-y-2">
-                    {selectedFixture && !selectedFixture.played && selectedDate <= currentDate ? (
-                      <button
-                        type="button"
-                        onClick={onGoToMatchday}
-                        className="w-full py-2.5 px-4 rounded-lg bg-[#A50044] hover:bg-[#C20050] text-white text-sm font-semibold inline-flex items-center justify-center gap-2"
-                      >
-                        <Play className="w-4 h-4 fill-current" />
-                        Play Match
-                      </button>
-                    ) : selectedDate > currentDate ? (
-                      <button
-                        type="button"
-                        onClick={() => onAdvanceToDate(selectedDate)}
-                        className="w-full py-2.5 px-4 rounded-lg bg-[#004D98] hover:bg-[#005BB5] text-white text-sm font-semibold inline-flex items-center justify-center gap-2"
-                      >
-                        <FastForward className="w-4 h-4" />
-                        {selectedFixture ? 'Advance to Matchday' : 'Sim to Selected Date'}
-                      </button>
-                    ) : readyForSeasonRollover ? (
-                      <button
-                        type="button"
-                        onClick={onStartNewSeason}
-                        className="w-full py-2.5 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold"
-                      >
-                        Start {getSeasonLabel(seasonStartYear + 1)}
-                      </button>
-                    ) : nextEvent.type === 'MATCH_TODAY' ? (
-                      <button
-                        type="button"
-                        onClick={onGoToMatchday}
-                        className="w-full py-2.5 px-4 rounded-lg bg-[#A50044] hover:bg-[#C20050] text-white text-sm font-semibold inline-flex items-center justify-center gap-2"
-                      >
-                        <Play className="w-4 h-4 fill-current" />
-                        {nextEvent.label}
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={onAdvanceCalendar}
-                        className="w-full py-2.5 px-4 rounded-lg bg-[#004D98] hover:bg-[#005BB5] text-white text-sm font-semibold inline-flex items-center justify-center gap-2"
-                      >
-                        <FastForward className="w-4 h-4" />
-                        Continue · {nextEvent.label}
-                      </button>
-                    )}
-
-                    {!readyForSeasonRollover && nextEvent.type !== 'MATCH_TODAY' && (
-                      <button
-                        type="button"
-                        onClick={onAdvanceOneDay}
-                        className="w-full py-2 px-4 rounded-lg bg-white/5 hover:bg-white/10 text-slate-200 text-xs font-semibold inline-flex items-center justify-center gap-1.5"
-                      >
-                        <Plus className="w-3.5 h-3.5" />
-                        Advance 1 Day
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                {/* Bottom Transfer Window Countdown Block */}
-                <div className="pt-5 border-t border-white/15 space-y-1">
-                  <p
-                    className={`text-sm font-semibold ${
-                      windowStatus.isOpen ? 'text-emerald-400' : 'text-amber-300'
-                    }`}
+            {/* RIGHT 7-COLUMN CALENDAR GRID */}
+            <div className="lg:col-span-8 xl:col-span-9 flex flex-col">
+              <div className="grid grid-cols-7 gap-px bg-[#262C33] border border-[#262C33]">
+                {WEEKDAYS.map((day) => (
+                  <div
+                    key={day}
+                    className="text-center text-[10px] font-[var(--font-mono)] font-bold tracking-[0.15em] text-[#7A8591] bg-[#111418] py-2"
                   >
-                    {windowStatus.isOpen ? 'Transfer Window Opened' : 'Transfer Window Closed'}
-                  </p>
-                  <p className="font-[var(--font-display)] text-4xl font-extrabold text-white tabular-nums">
-                    {windowStatus.countdownDays} {windowStatus.countdownDays === 1 ? 'Day' : 'Days'}
-                  </p>
-                  <p className="text-xs text-slate-300">
-                    {windowStatus.isOpen
-                      ? 'Until Window Closes'
-                      : `Until ${windowStatus.reopenMonthName} Window Opens`}
-                  </p>
-                </div>
-              </div>
+                    {day}
+                  </div>
+                ))}
 
-              {/* RIGHT 7-COLUMN EA FC CALENDAR GRID */}
-              <div className="lg:col-span-8 xl:col-span-9 flex flex-col">
-                {/* Weekday Header */}
-                <div className="grid grid-cols-7 gap-[3px] mb-1.5">
-                  {WEEKDAYS.map((day) => (
-                    <div
-                      key={day}
-                      className="text-center text-[11px] font-semibold tracking-wider text-slate-400 py-1"
-                    >
-                      {day}
-                    </div>
-                  ))}
-                </div>
+                {monthCells.map((cell) => {
+                  const fx = fixtureByDate.get(cell.date);
+                  const scheduled = trainingSchedule[cell.date];
+                  const isToday = cell.date === currentDate;
+                  const isSelected = cell.date === selectedDate;
+                  const isPast = cell.date < currentDate;
+                  const isDeadline = isTransferDeadlineDay(cell.date);
+                  const isDimmed = !cell.inMonth || isPast;
 
-                {/* Calendar Cells */}
-                <div className="grid grid-cols-7 gap-[3px] flex-1">
-                  {monthCells.map((cell) => {
-                    const fx = fixtureByDate.get(cell.date);
-                    const scheduled = trainingSchedule[cell.date];
-                    const isToday = cell.date === currentDate;
-                    const isSelected = cell.date === selectedDate;
-                    const isPast = cell.date < currentDate;
-                    const isDeadline = isTransferDeadlineDay(cell.date);
-                    const isDimmed = !cell.inMonth || isPast;
+                  const won =
+                    fx?.played && (fx.barcaWonMatch ?? fx.barcaGoals > fx.oppGoals);
+                  const drew =
+                    fx?.played && fx.barcaGoals === fx.oppGoals && !fx.decidedByPenalties;
 
-                    const won =
-                      fx?.played && (fx.barcaWonMatch ?? fx.barcaGoals > fx.oppGoals);
-                    const drew =
-                      fx?.played && fx.barcaGoals === fx.oppGoals && !fx.decidedByPenalties;
-
-                    return (
-                      <button
-                        key={cell.date}
-                        type="button"
-                        onClick={() => {
-                          if (!cell.inMonth) {
-                            const [cy, cm] = cell.date.split('-').map(Number);
-                            const targetKey = `${cy}-${String(cm).padStart(2, '0')}`;
-                            if (seasonMonths.some((m) => m.key === targetKey)) {
-                              setSelectedMonthKey(targetKey);
-                            }
+                  return (
+                    <button
+                      key={cell.date}
+                      type="button"
+                      onClick={() => {
+                        if (!cell.inMonth) {
+                          const [cy, cm] = cell.date.split('-').map(Number);
+                          const targetKey = `${cy}-${String(cm).padStart(2, '0')}`;
+                          if (seasonMonths.some((m) => m.key === targetKey)) {
+                            setSelectedMonthKey(targetKey);
                           }
-                          setSelectedDate(cell.date);
-                        }}
-                        className={`relative min-h-[78px] sm:min-h-[92px] p-2 text-left flex flex-col justify-between transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 ${
-                          isToday
-                            ? 'bg-gradient-to-b from-white/25 to-white/10 border-y-2 border-white/90 text-white'
-                            : isDimmed
-                            ? 'bg-[#050C12]/55 text-slate-500/80 hover:bg-[#0B1720]/70'
-                            : 'bg-[#0C191F]/80 text-white hover:bg-[#142B30]/90'
-                        } ${isSelected ? 'ring-2 ring-cyan-300 z-10' : ''}`}
-                      >
-                        {/* Top row: Day number + Deadline icon */}
-                        <div className="flex items-start justify-between gap-1">
-                          <span
-                            className={`text-sm sm:text-base font-bold font-[var(--font-mono)] tabular-nums leading-none ${
-                              isToday
-                                ? 'text-white'
-                                : isDimmed
-                                ? 'text-slate-500'
-                                : 'text-slate-100'
-                            }`}
-                          >
-                            {cell.dayNumber}
+                        }
+                        setSelectedDate(cell.date);
+                      }}
+                      className={`relative min-h-[78px] sm:min-h-[90px] p-2 text-left flex flex-col justify-between transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[#00FF87] ${
+                        isToday
+                          ? 'bg-[#1C2127] text-[#F4F6F8] border-t-2 border-[#00FF87]'
+                          : isDimmed
+                          ? 'bg-[#0A0C0E] text-[#7A8591]/60 hover:bg-[#111418]'
+                          : 'bg-[#111418] text-[#F4F6F8] hover:bg-[#1C2127]'
+                      } ${isSelected ? 'ring-2 ring-inset ring-[#00FF87] z-10' : ''}`}
+                    >
+                      <div className="flex items-start justify-between gap-1">
+                        <span
+                          className={`text-sm font-bold font-[var(--font-mono)] tabular-nums leading-none ${
+                            isToday
+                              ? 'text-[#00FF87]'
+                              : isDimmed
+                              ? 'text-[#7A8591]/60'
+                              : 'text-[#F4F6F8]'
+                          }`}
+                        >
+                          {cell.dayNumber}
+                        </span>
+
+                        {isDeadline && (
+                          <span title="Transfer Window Deadline Day" className="text-amber-400">
+                            <Briefcase className="w-3.5 h-3.5" />
                           </span>
-
-                          {isDeadline && (
-                            <span
-                              title="Transfer Window Deadline Day"
-                              className="text-slate-200 opacity-90"
-                            >
-                              <Briefcase className="w-3.5 h-3.5" />
-                            </span>
-                          )}
-                        </div>
-
-                        {/* Bottom event slot: Match OR Scheduled Training */}
-                        {fx ? (
-                          <div className="mt-1 space-y-0.5">
-                            <div className="flex items-center gap-1.5">
-                              <span
-                                className="w-4 h-4 rounded-full flex items-center justify-center text-[7px] font-bold text-white shrink-0 border border-white/20"
-                                style={{ backgroundColor: fx.opponentColor }}
-                              >
-                                {fx.opponentShortCode.slice(0, 2)}
-                              </span>
-                              <span className="text-[10px] sm:text-[11px] font-bold truncate text-white">
-                                {fx.opponentShortCode}
-                              </span>
-                            </div>
-                            <div className="flex items-center justify-between gap-1 text-[9px] sm:text-[10px] font-[var(--font-mono)]">
-                              <span className={COMP_LABEL[fx.competition].colorClass}>
-                                {COMP_LABEL[fx.competition].short}
-                              </span>
-                              {fx.played && (
-                                <span
-                                  className={`font-bold ${
-                                    won
-                                      ? 'text-emerald-400'
-                                      : drew
-                                      ? 'text-amber-300'
-                                      : 'text-rose-400'
-                                  }`}
-                                >
-                                  {fx.barcaGoals}-{fx.oppGoals}
-                                </span>
-                              )}
-                            </div>
-                          </div>
-                        ) : scheduled ? (
-                          <div
-                            className={`mt-1 px-1.5 py-1 rounded border text-[10px] flex items-center gap-1 ${TRAINING_META[scheduled].bgClass}`}
-                          >
-                            {TRAINING_META[scheduled].icon}
-                            <span
-                              className={`font-semibold truncate ${TRAINING_META[scheduled].colorClass}`}
-                            >
-                              {TRAINING_META[scheduled].short}
-                            </span>
-                          </div>
-                        ) : (
-                          <div className="h-4" />
                         )}
-                      </button>
-                    );
-                  })}
-                </div>
+                      </div>
+
+                      {fx ? (
+                        <div className="mt-1 space-y-0.5">
+                          <div className="flex items-center gap-1.5">
+                            <span
+                              className="w-4 h-4 rounded-[2px] flex items-center justify-center text-[7px] font-bold text-white shrink-0 border border-white/20"
+                              style={{ backgroundColor: fx.opponentColor }}
+                            >
+                              {fx.opponentShortCode.slice(0, 2)}
+                            </span>
+                            <span className="text-[10px] sm:text-[11px] font-bold truncate text-[#F4F6F8]">
+                              {fx.opponentShortCode}
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-between gap-1 text-[9px] sm:text-[10px] font-[var(--font-mono)]">
+                            <span className={COMP_LABEL[fx.competition].colorClass}>
+                              {COMP_LABEL[fx.competition].short}
+                            </span>
+                            {fx.played && (
+                              <span
+                                className={`font-bold ${
+                                  won
+                                    ? 'text-[#00FF87]'
+                                    : drew
+                                    ? 'text-amber-400'
+                                    : 'text-rose-500'
+                                }`}
+                              >
+                                {fx.barcaGoals}-{fx.oppGoals}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      ) : scheduled ? (
+                        <div
+                          className={`mt-1 px-1.5 py-1 border text-[10px] flex items-center gap-1 ${TRAINING_META[scheduled].bgClass}`}
+                        >
+                          {TRAINING_META[scheduled].icon}
+                          <span
+                            className={`font-semibold truncate ${TRAINING_META[scheduled].colorClass}`}
+                          >
+                            {TRAINING_META[scheduled].short}
+                          </span>
+                        </div>
+                      ) : (
+                        <div className="h-4" />
+                      )}
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -829,48 +802,48 @@ export const TournamentBracket = ({
 
       {/* LEAGUE PHASE STANDINGS & 8-MATCH SCHEDULE */}
       {viewMode === 'league' && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* Standings Table (20 Clubs) */}
-          <div className="lg:col-span-8 rounded-xl border border-white/10 bg-[#0F172A] overflow-hidden">
-            <div className="px-5 py-3.5 bg-[#0A1022] border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-[var(--font-display)] text-lg font-bold text-white">
+          <div className="lg:col-span-8 border border-[#262C33] bg-[#161A1E] overflow-hidden">
+            <div className="px-5 py-3.5 bg-[#111418] border-b border-[#262C33] flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-[var(--font-display)] text-xl font-extrabold uppercase tracking-tight text-[#F4F6F8]">
                 UCL League Phase Standings (20 Clubs)
               </h2>
-              <div className="flex items-center gap-4 text-xs text-slate-400">
-                <span className="text-emerald-400">1–8 Seeded R16</span>
-                <span className="text-cyan-300">9–16 Unseeded R16</span>
-                <span className="text-rose-400">17–20 Eliminated</span>
+              <div className="flex items-center gap-4 text-[11px] font-[var(--font-mono)] uppercase">
+                <span className="text-[#00FF87]">1–8 Seeded R16</span>
+                <span className="text-[#F4F6F8]">9–16 Unseeded R16</span>
+                <span className="text-rose-500">17–20 Eliminated</span>
               </div>
             </div>
 
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs sm:text-sm">
                 <thead>
-                  <tr className="border-b border-white/10 text-slate-400 text-xs">
-                    <th className="py-2.5 px-3 font-semibold">#</th>
-                    <th className="py-2.5 px-3 font-semibold">Club</th>
-                    <th className="py-2.5 px-2 text-center font-semibold">P</th>
-                    <th className="py-2.5 px-2 text-center font-semibold">W</th>
-                    <th className="py-2.5 px-2 text-center font-semibold">D</th>
-                    <th className="py-2.5 px-2 text-center font-semibold">L</th>
-                    <th className="py-2.5 px-2 text-center font-semibold">GD</th>
-                    <th className="py-2.5 px-3 text-right font-semibold">PTS</th>
+                  <tr className="border-b border-[#262C33] bg-[#111418] text-[#7A8591] text-[10px] font-[var(--font-mono)] uppercase tracking-wider">
+                    <th className="py-2.5 px-3 font-bold">#</th>
+                    <th className="py-2.5 px-3 font-bold">Club</th>
+                    <th className="py-2.5 px-2 text-center font-bold">P</th>
+                    <th className="py-2.5 px-2 text-center font-bold">W</th>
+                    <th className="py-2.5 px-2 text-center font-bold">D</th>
+                    <th className="py-2.5 px-2 text-center font-bold">L</th>
+                    <th className="py-2.5 px-2 text-center font-bold">GD</th>
+                    <th className="py-2.5 px-3 text-right font-bold">PTS</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/5 font-[var(--font-mono)] tabular-nums">
+                <tbody className="divide-y divide-[#262C33] font-[var(--font-mono)] tabular-nums">
                   {sortedStandings.map((row, idx) => {
                     const pos = idx + 1;
                     const club = UCL_CLUBS[row.clubId];
                     const isBarca = row.clubId === 'barca';
                     const gd = row.gf - row.ga;
                     const rankColor =
-                      pos <= 8 ? 'text-emerald-400' : pos <= 16 ? 'text-cyan-300' : 'text-rose-400';
+                      pos <= 8 ? 'text-[#00FF87]' : pos <= 16 ? 'text-[#F4F6F8]' : 'text-rose-500';
 
                     return (
                       <tr
                         key={row.clubId}
-                        className={`${isBarca ? 'bg-[#004D98]/25' : 'hover:bg-white/[0.02]'} ${
-                          pos === 8 || pos === 16 ? 'border-b-2 border-white/20' : ''
+                        className={`${isBarca ? 'bg-[#1C2127]' : 'hover:bg-[#1C2127]/60'} ${
+                          pos === 8 || pos === 16 ? 'border-b-2 border-[#00FF87]/40' : ''
                         }`}
                       >
                         <td className={`py-2 px-3 font-bold ${rankColor}`}>{pos}</td>
@@ -880,25 +853,25 @@ export const TournamentBracket = ({
                               <BarcaCrest className="w-4 h-4 shrink-0" />
                             ) : (
                               <span
-                                className="w-4 h-4 rounded-full flex items-center justify-center text-[8px] font-bold text-white shrink-0"
+                                className="w-4 h-4 rounded-[2px] flex items-center justify-center text-[8px] font-bold text-white shrink-0"
                                 style={{ backgroundColor: club?.primaryColor ?? '#1E293B' }}
                               >
                                 {club?.shortCode.slice(0, 2)}
                               </span>
                             )}
-                            <span className={`font-semibold ${isBarca ? 'text-white' : 'text-slate-200'}`}>
+                            <span className={`font-semibold ${isBarca ? 'text-[#00FF87]' : 'text-[#F4F6F8]'}`}>
                               {club?.name}
                             </span>
                           </div>
                         </td>
-                        <td className="py-2 px-2 text-center text-slate-300">{row.played}</td>
-                        <td className="py-2 px-2 text-center text-slate-300">{row.won}</td>
-                        <td className="py-2 px-2 text-center text-slate-300">{row.drawn}</td>
-                        <td className="py-2 px-2 text-center text-slate-300">{row.lost}</td>
-                        <td className="py-2 px-2 text-center text-slate-300">
+                        <td className="py-2 px-2 text-center text-[#7A8591]">{row.played}</td>
+                        <td className="py-2 px-2 text-center text-[#F4F6F8]">{row.won}</td>
+                        <td className="py-2 px-2 text-center text-[#7A8591]">{row.drawn}</td>
+                        <td className="py-2 px-2 text-center text-[#7A8591]">{row.lost}</td>
+                        <td className="py-2 px-2 text-center text-[#F4F6F8]">
                           {gd > 0 ? `+${gd}` : gd}
                         </td>
-                        <td className="py-2 px-3 text-right font-bold text-white">{row.points}</td>
+                        <td className="py-2 px-3 text-right font-bold text-[#00FF87]">{row.points}</td>
                       </tr>
                     );
                   })}
@@ -908,14 +881,14 @@ export const TournamentBracket = ({
           </div>
 
           {/* Barcelona's 8-Match League Phase Calendar */}
-          <div className="lg:col-span-4 rounded-xl border border-white/10 bg-[#0F172A] overflow-hidden">
-            <div className="px-5 py-3.5 bg-[#0A1022] border-b border-white/10">
-              <h2 className="font-[var(--font-display)] text-lg font-bold text-white">
+          <div className="lg:col-span-4 border border-[#262C33] bg-[#161A1E] overflow-hidden">
+            <div className="px-5 py-3.5 bg-[#111418] border-b border-[#262C33]">
+              <h2 className="font-[var(--font-display)] text-xl font-extrabold uppercase tracking-tight text-[#F4F6F8]">
                 Barça UCL League Phase
               </h2>
             </div>
 
-            <div className="divide-y divide-white/5 p-3">
+            <div className="divide-y divide-[#262C33] p-3">
               {leagueSchedule.map((fx) => {
                 const opp = UCL_CLUBS[fx.opponentId];
                 const isNext =
@@ -926,16 +899,16 @@ export const TournamentBracket = ({
                 return (
                   <div
                     key={fx.matchday}
-                    className={`py-2.5 px-2.5 rounded-lg flex items-center justify-between gap-3 ${
-                      isNext ? 'bg-[#004D98]/25 border border-cyan-400/40' : ''
+                    className={`py-2.5 px-2.5 flex items-center justify-between gap-3 ${
+                      isNext ? 'bg-[#1C2127] border border-[#00FF87]/60' : ''
                     }`}
                   >
                     <div className="min-w-0">
-                      <p className="text-[11px] font-[var(--font-mono)] text-slate-400">
+                      <p className="text-[11px] font-[var(--font-mono)] text-[#7A8591]">
                         MD {fx.matchday} · {fx.isHome ? 'Camp Nou (H)' : 'Away (A)'}
                       </p>
-                      <p className="text-sm font-semibold text-white truncate">
-                        vs {opp?.name} <span className="text-xs text-slate-400">({opp?.ovr})</span>
+                      <p className="text-sm font-semibold text-[#F4F6F8] truncate">
+                        vs {opp?.name} <span className="text-xs font-[var(--font-mono)] text-[#7A8591]">({opp?.ovr})</span>
                       </p>
                     </div>
 
@@ -943,15 +916,17 @@ export const TournamentBracket = ({
                       {fx.played ? (
                         <span
                           className={`font-bold ${
-                            won ? 'text-emerald-400' : drew ? 'text-amber-300' : 'text-rose-400'
+                            won ? 'text-[#00FF87]' : drew ? 'text-amber-400' : 'text-rose-500'
                           }`}
                         >
                           {fx.barcaGoals}–{fx.oppGoals} {won ? 'W' : drew ? 'D' : 'L'}
                         </span>
                       ) : isNext ? (
-                        <span className="text-cyan-300 font-semibold">NEXT</span>
+                        <span className="skew-badge bg-[#00FF87] px-2 py-0.5 text-[10px] font-bold text-[#0A0C0E]">
+                          <span className="skew-badge-inner">NEXT</span>
+                        </span>
                       ) : (
-                        <span className="text-slate-500">Upcoming</span>
+                        <span className="text-[#7A8591]">Upcoming</span>
                       )}
                     </div>
                   </div>
@@ -972,17 +947,17 @@ export const TournamentBracket = ({
 
             return (
               <div key={round} className="space-y-3">
-                <div className="flex items-center justify-between pb-2 border-b border-white/10">
-                  <h2 className="font-[var(--font-display)] text-lg font-bold tracking-wide text-white">
+                <div className="flex items-center justify-between pb-2 border-b border-[#262C33]">
+                  <h2 className="font-[var(--font-display)] text-xl font-extrabold uppercase tracking-wide text-[#F4F6F8]">
                     {getRoundLabel(round)}
                   </h2>
-                  <span className="text-xs text-slate-400 font-[var(--font-mono)]">
+                  <span className="text-[11px] text-[#7A8591] font-[var(--font-mono)] uppercase">
                     {round === 'FINAL' ? '1 Match' : `${expectedCount} Ties`}
                   </span>
                 </div>
 
                 {campaignPhase === 'LEAGUE_PHASE' ? (
-                  <div className="rounded-lg border border-dashed border-white/10 bg-[#0A1022]/60 p-4 text-xs text-slate-400">
+                  <div className="border border-dashed border-[#262C33] bg-[#161A1E] p-4 text-xs text-[#7A8591]">
                     Knockout bracket seeds automatically from the Top 16 clubs after League Phase Matchday 8.
                   </div>
                 ) : (
@@ -994,8 +969,8 @@ export const TournamentBracket = ({
                 )}
 
                 {round === 'FINAL' && (
-                  <div className="mt-4 rounded-xl border border-[#D4AF37]/40 bg-[#0A1022] overflow-hidden">
-                    <div className="relative h-56 w-full bg-[#070B19] flex items-center justify-center">
+                  <div className="mt-4 border border-[#00FF87]/50 bg-[#161A1E] overflow-hidden">
+                    <div className="relative h-56 w-full bg-[#0A0C0E] flex items-center justify-center">
                       {!trophyImgError ? (
                         <img
                           src="/src/assets/images/ucl_trophy_emblem_1796905495277.jpg"
@@ -1005,15 +980,15 @@ export const TournamentBracket = ({
                           className="w-full h-full object-cover"
                         />
                       ) : (
-                        <div className="flex flex-col items-center gap-2 text-[#D4AF37]">
+                        <div className="flex flex-col items-center gap-2 text-[#00FF87]">
                           <Trophy className="w-12 h-12" />
-                          <span className="font-[var(--font-display)] text-lg font-bold">
+                          <span className="font-[var(--font-display)] text-xl font-extrabold uppercase">
                             European Champion
                           </span>
                         </div>
                       )}
-                      <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-[#070B19] via-[#070B19]/80 to-transparent text-center">
-                        <p className="font-[var(--font-display)] text-base font-bold text-[#FDE68A]">
+                      <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-[#0A0C0E] via-[#0A0C0E]/85 to-transparent text-center">
+                        <p className="font-[var(--font-display)] text-lg font-extrabold uppercase tracking-wider text-[#00FF87]">
                           {campaignStatus === 'CHAMPION'
                             ? 'FC BARCELONA · CHAMPIONS!'
                             : 'Road to European Glory'}

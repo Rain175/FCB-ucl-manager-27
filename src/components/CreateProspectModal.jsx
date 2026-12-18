@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Sparkles, Plus, Minus, ArrowRight, X } from 'lucide-react';
+import { Plus, Minus, ArrowRight, X } from 'lucide-react';
 import { INITIAL_BARCA_SQUAD } from '../data/players';
 import {
   PRO_ARCHETYPES,
@@ -105,29 +105,29 @@ export const CreateProspectModal = ({ slotId, canCancel, onCancel, onCreateProsp
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#040712]/90 backdrop-blur-md p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0A0C0E]/92 p-4 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-labelledby="create-prospect-title"
     >
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-4xl rounded-2xl border border-white/15 bg-[#0A1022] shadow-2xl overflow-hidden my-auto"
+        className="w-full max-w-4xl border border-[#262C33] bg-[#161A1E] telemetry-frame overflow-hidden my-auto"
       >
-        <div className="px-6 py-4 bg-[#070B19] border-b border-white/10 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
-            <Sparkles className="w-5 h-5 text-emerald-400" />
-            <div>
-              <h2
-                id="create-prospect-title"
-                className="font-[var(--font-display)] text-2xl font-extrabold text-white leading-none"
-              >
-                Create Your La Masia Prospect
-              </h2>
-              <p className="text-xs text-slate-400 mt-1">
-                2026/27 Season · Start July 1 as a 17-year-old Barça academy graduate
-              </p>
-            </div>
+        <div className="px-6 py-4 bg-[#111418] border-b border-[#262C33] flex items-center justify-between gap-4">
+          <div>
+            <p className="text-[10px] font-[var(--font-mono)] uppercase tracking-[0.2em] text-[#00FF87]">
+              LA MASIA ACADEMY // PROSPECT INTAKE
+            </p>
+            <h2
+              id="create-prospect-title"
+              className="font-[var(--font-display)] text-2xl sm:text-3xl font-black uppercase tracking-tight text-[#F4F6F8] leading-none mt-0.5"
+            >
+              Create Your La Masia Prospect
+            </h2>
+            <p className="text-xs text-[#7A8591] mt-1">
+              2026/27 Season · Start July 1 as a 17-year-old Barça academy graduate
+            </p>
           </div>
 
           {canCancel && (
@@ -135,20 +135,20 @@ export const CreateProspectModal = ({ slotId, canCancel, onCancel, onCreateProsp
               type="button"
               onClick={onCancel}
               aria-label="Cancel prospect creation"
-              className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10"
+              className="p-2 rounded-[2px] border border-[#262C33] bg-[#161A1E] text-[#7A8591] hover:text-[#F4F6F8] hover:border-[#37404A] transition-colors duration-150"
             >
               <X className="w-5 h-5" />
             </button>
           )}
         </div>
 
-        <div className="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* LEFT: Form Controls */}
           <div className="lg:col-span-8 space-y-5">
             {/* Identity Row */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">
+                <label className="block text-[11px] font-[var(--font-mono)] uppercase tracking-wider text-[#7A8591] mb-1">
                   First Name
                 </label>
                 <input
@@ -157,12 +157,12 @@ export const CreateProspectModal = ({ slotId, canCancel, onCancel, onCreateProsp
                   required
                   value={firstName}
                   onChange={(e) => setFirstName(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg bg-[#070B19] border border-white/15 text-sm text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+                  className="w-full px-3 py-2 rounded-[2px] bg-[#111418] border border-[#262C33] text-sm text-[#F4F6F8] focus-visible:outline-none focus-visible:border-[#00FF87]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">
+                <label className="block text-[11px] font-[var(--font-mono)] uppercase tracking-wider text-[#7A8591] mb-1">
                   Last Name
                 </label>
                 <input
@@ -171,19 +171,19 @@ export const CreateProspectModal = ({ slotId, canCancel, onCancel, onCreateProsp
                   required
                   value={lastName}
                   onChange={(e) => setLastName(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg bg-[#070B19] border border-white/15 text-sm text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+                  className="w-full px-3 py-2 rounded-[2px] bg-[#111418] border border-[#262C33] text-sm text-[#F4F6F8] focus-visible:outline-none focus-visible:border-[#00FF87]"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">
+                  <label className="block text-[11px] font-[var(--font-mono)] uppercase tracking-wider text-[#7A8591] mb-1">
                     Shirt #
                   </label>
                   <select
                     value={shirtNumber}
                     onChange={(e) => setShirtNumber(Number(e.target.value))}
-                    className="w-full px-2.5 py-2 rounded-lg bg-[#070B19] border border-white/15 text-sm font-[var(--font-mono)] text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+                    className="w-full px-2.5 py-2 rounded-[2px] bg-[#111418] border border-[#262C33] text-sm font-[var(--font-mono)] text-[#F4F6F8] focus-visible:outline-none focus-visible:border-[#00FF87]"
                   >
                     {availableNumbers.map((num) => (
                       <option key={num} value={num}>
@@ -194,13 +194,13 @@ export const CreateProspectModal = ({ slotId, canCancel, onCancel, onCreateProsp
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">
+                  <label className="block text-[11px] font-[var(--font-mono)] uppercase tracking-wider text-[#7A8591] mb-1">
                     Nation
                   </label>
                   <select
                     value={nationCode}
                     onChange={(e) => setNationCode(e.target.value)}
-                    className="w-full px-2 py-2 rounded-lg bg-[#070B19] border border-white/15 text-sm text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+                    className="w-full px-2 py-2 rounded-[2px] bg-[#111418] border border-[#262C33] text-sm text-[#F4F6F8] focus-visible:outline-none focus-visible:border-[#00FF87]"
                   >
                     {PRO_NATIONALITIES.map((n) => (
                       <option key={n.code} value={n.code}>
@@ -214,7 +214,9 @@ export const CreateProspectModal = ({ slotId, canCancel, onCancel, onCreateProsp
 
             {/* Position Picker */}
             <div>
-              <p className="text-xs font-semibold text-slate-300 mb-2">Primary Position</p>
+              <p className="text-[11px] font-[var(--font-mono)] uppercase tracking-wider text-[#7A8591] mb-2">
+                Primary Position
+              </p>
               <div className="grid grid-cols-5 sm:grid-cols-10 gap-1.5">
                 {PRO_POSITIONS.map((pos) => {
                   const active = position === pos;
@@ -223,10 +225,10 @@ export const CreateProspectModal = ({ slotId, canCancel, onCancel, onCreateProsp
                       key={pos}
                       type="button"
                       onClick={() => handlePositionSelect(pos)}
-                      className={`py-2 rounded-lg text-xs font-[var(--font-mono)] font-bold transition-colors ${
+                      className={`py-2 rounded-[2px] text-xs font-[var(--font-mono)] font-bold transition-colors duration-150 ${
                         active
-                          ? 'bg-[#004D98] text-white border border-cyan-400/70'
-                          : 'bg-[#070B19] text-slate-400 hover:text-white border border-white/10'
+                          ? 'bg-[#00FF87] text-[#0A0C0E] border border-[#00FF87]'
+                          : 'bg-[#111418] text-[#7A8591] hover:text-[#F4F6F8] border border-[#262C33]'
                       }`}
                     >
                       {pos}
@@ -239,8 +241,12 @@ export const CreateProspectModal = ({ slotId, canCancel, onCancel, onCreateProsp
             {/* Archetype Picker */}
             <div>
               <div className="flex items-center justify-between mb-2">
-                <p className="text-xs font-semibold text-slate-300">Playstyle Archetype</p>
-                <span className="text-xs text-emerald-300">{selectedArchetype.name}</span>
+                <p className="text-[11px] font-[var(--font-mono)] uppercase tracking-wider text-[#7A8591]">
+                  Playstyle Archetype
+                </p>
+                <span className="text-xs font-[var(--font-mono)] font-semibold text-[#00FF87]">
+                  {selectedArchetype.name}
+                </span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {PRO_ARCHETYPES.map((arch) => {
@@ -249,20 +255,23 @@ export const CreateProspectModal = ({ slotId, canCancel, onCancel, onCreateProsp
                     <button
                       key={arch.id}
                       type="button"
+                      data-active={active ? 'true' : 'false'}
                       onClick={() => setArchetypeId(arch.id)}
-                      className={`text-left p-3 rounded-lg border transition-colors ${
+                      className={`broadcast-rail-hover text-left p-3 rounded-[2px] border transition-colors duration-150 ${
                         active
-                          ? 'bg-[#004D98]/30 border-cyan-400/60'
-                          : 'bg-[#070B19] border-white/10 hover:border-white/25'
+                          ? 'bg-[#00FF87]/10 border-[#00FF87]'
+                          : 'bg-[#111418] border-[#262C33] hover:border-[#37404A]'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-bold text-white">{arch.name}</span>
-                        <span className="text-[10px] font-[var(--font-mono)] text-slate-400">
+                        <span className="font-[var(--font-display)] text-base font-extrabold uppercase tracking-tight text-[#F4F6F8]">
+                          {arch.name}
+                        </span>
+                        <span className="text-[10px] font-[var(--font-mono)] text-[#7A8591]">
                           {arch.recommendedPositions.slice(0, 3).join('/')}
                         </span>
                       </div>
-                      <p className="text-[11px] text-slate-400 mt-1 leading-snug">
+                      <p className="text-[11px] text-[#7A8591] mt-1 leading-snug">
                         {arch.tagline}
                       </p>
                     </button>
@@ -272,18 +281,18 @@ export const CreateProspectModal = ({ slotId, canCancel, onCancel, onCreateProsp
             </div>
 
             {/* Initial Bonus Skill Points */}
-            <div className="rounded-xl border border-white/10 bg-[#070B19] p-4">
+            <div className="border border-[#262C33] bg-[#111418] p-4">
               <div className="flex items-center justify-between gap-2 mb-3">
                 <div>
-                  <h3 className="text-xs font-semibold text-white uppercase tracking-wider">
+                  <h3 className="text-xs font-[var(--font-mono)] font-bold text-[#F4F6F8] uppercase tracking-wider">
                     Starting Bonus Skill Points
                   </h3>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[11px] text-[#7A8591]">
                     Customize your La Masia graduation boost before July 1 kickoff
                   </p>
                 </div>
-                <span className="font-[var(--font-mono)] text-xs font-bold text-cyan-300 tabular-nums">
-                  {remainingPoints} Remaining
+                <span className="skew-badge bg-[#00FF87]/15 border border-[#00FF87]/40 px-2.5 py-0.5 font-[var(--font-mono)] text-xs font-bold text-[#00FF87] tabular-nums">
+                  <span className="skew-badge-inner">{remainingPoints} REM</span>
                 </span>
               </div>
 
@@ -294,20 +303,20 @@ export const CreateProspectModal = ({ slotId, canCancel, onCancel, onCreateProsp
                   return (
                     <div
                       key={st.key}
-                      className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[#0F172A] border border-white/10"
+                      className="flex items-center justify-between gap-2 px-3 py-2 rounded-[2px] bg-[#161A1E] border border-[#262C33]"
                     >
                       <div>
-                        <p className="text-xs font-bold text-white font-[var(--font-mono)]">
+                        <p className="text-xs font-bold text-[#F4F6F8] font-[var(--font-mono)] tabular-nums">
                           {st.label} {val}
                         </p>
-                        <p className="text-[10px] text-slate-400">{st.desc}</p>
+                        <p className="text-[10px] text-[#7A8591]">{st.desc}</p>
                       </div>
                       <div className="flex items-center gap-1">
                         <button
                           type="button"
                           disabled={bonus <= 0}
                           onClick={() => handleAdjustBonus(st.key, -1)}
-                          className="p-1 rounded bg-white/5 hover:bg-white/15 disabled:opacity-30 text-slate-200"
+                          className="p-1 rounded-[2px] border border-[#262C33] bg-[#111418] hover:border-[#37404A] disabled:opacity-30 text-[#F4F6F8]"
                           aria-label={`Decrease ${st.label}`}
                         >
                           <Minus className="w-3 h-3" />
@@ -316,7 +325,7 @@ export const CreateProspectModal = ({ slotId, canCancel, onCancel, onCreateProsp
                           type="button"
                           disabled={remainingPoints <= 0}
                           onClick={() => handleAdjustBonus(st.key, 1)}
-                          className="p-1 rounded bg-[#004D98] hover:bg-[#005BB5] disabled:opacity-30 text-white"
+                          className="p-1 rounded-[2px] bg-[#00FF87] hover:bg-[#33FF9F] disabled:opacity-30 text-[#0A0C0E]"
                           aria-label={`Increase ${st.label}`}
                         >
                           <Plus className="w-3 h-3" />
@@ -330,32 +339,32 @@ export const CreateProspectModal = ({ slotId, canCancel, onCancel, onCreateProsp
           </div>
 
           {/* RIGHT: Live Shield Card Preview */}
-          <div className="lg:col-span-4 flex flex-col items-center justify-between gap-5 rounded-xl border border-white/10 bg-[#070B19] p-5">
+          <div className="lg:col-span-4 flex flex-col items-center justify-between gap-5 border border-[#262C33] bg-[#111418] telemetry-frame p-5">
             <div className="text-center">
-              <p className="text-[11px] font-[var(--font-mono)] uppercase tracking-wider text-emerald-300">
-                La Masia Card Preview
+              <p className="text-[10px] font-[var(--font-mono)] uppercase tracking-[0.2em] text-[#00FF87]">
+                LA MASIA CARD PREVIEW
               </p>
-              <p className="text-xs text-slate-400 mt-0.5">
-                Age 17 · Prospect Status · €18K/wk
+              <p className="text-xs text-[#7A8591] mt-1 font-[var(--font-mono)]">
+                AGE 17 · PROSPECT · €18K/WK
               </p>
             </div>
 
             <PlayerShieldCard player={previewCard} size="lg" />
 
-            <div className="w-full space-y-2 text-xs text-slate-300 border-t border-white/10 pt-3">
+            <div className="w-full space-y-2 text-xs text-[#F4F6F8] border-t border-[#262C33] pt-3 font-[var(--font-mono)] tabular-nums">
               <div className="flex justify-between">
-                <span className="text-slate-400">Starting Status</span>
-                <span className="font-semibold text-amber-300">Prospect (46% Trust)</span>
+                <span className="text-[#7A8591]">Starting Status</span>
+                <span className="font-semibold text-amber-400">Prospect (46% Trust)</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">Starter Threshold</span>
-                <span className="font-[var(--font-mono)] text-emerald-400">80% Security</span>
+                <span className="text-[#7A8591]">Starter Threshold</span>
+                <span className="text-[#00FF87] font-semibold">80% Security</span>
               </div>
             </div>
 
             <button
               type="submit"
-              className="w-full py-3 px-4 rounded-lg bg-[#A50044] hover:bg-[#C20050] border border-[#D4AF37]/50 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors"
+              className="w-full py-3 px-4 chamfer-sm bg-[#00FF87] hover:bg-[#33FF9F] text-[#0A0C0E] font-[var(--font-display)] text-base font-black uppercase tracking-wider inline-flex items-center justify-center gap-2 transition-colors duration-150"
             >
               Sign First-Team Contract
               <ArrowRight className="w-4 h-4" />

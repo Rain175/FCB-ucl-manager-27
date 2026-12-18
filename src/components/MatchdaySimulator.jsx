@@ -1088,12 +1088,12 @@ export const MatchdaySimulator = ({
   if (!isPlayerCareer && campaignStatus === 'SACKED') {
     return (
       <section className="max-w-[1440px] mx-auto px-4 sm:px-6 py-10">
-        <div className="rounded-xl border border-rose-500/40 bg-[#0F172A] p-8 text-center max-w-xl mx-auto space-y-4">
-          <ShieldAlert className="w-10 h-10 text-rose-400 mx-auto" />
-          <h1 className="font-[var(--font-display)] text-3xl font-bold text-white">
+        <div className="border border-rose-500/60 bg-[#161A1E] p-8 text-center max-w-xl mx-auto space-y-4">
+          <ShieldAlert className="w-10 h-10 text-rose-500 mx-auto" />
+          <h1 className="font-[var(--font-display)] text-4xl font-black uppercase tracking-tight text-[#F4F6F8]">
             Dismissed by the Board
           </h1>
-          <p className="text-sm text-slate-300 leading-relaxed">
+          <p className="text-sm text-[#7A8591] leading-relaxed">
             Board Confidence dropped below the threshold for {diffProf.tierLabel} difficulty. Your managerial tenure at FC Barcelona has ended—start a fresh Manager run to conquer Europe.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
@@ -1101,7 +1101,7 @@ export const MatchdaySimulator = ({
               <button
                 type="button"
                 onClick={onResetCareer}
-                className="px-5 py-2.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold"
+                className="chamfer-sm px-5 py-2.5 bg-rose-600 hover:bg-rose-500 text-[#F4F6F8] font-[var(--font-display)] text-base font-extrabold uppercase tracking-wider"
               >
                 Restart Manager Career
               </button>
@@ -1109,7 +1109,7 @@ export const MatchdaySimulator = ({
             <button
               type="button"
               onClick={onGoToBracket}
-              className="px-5 py-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-sm font-semibold"
+              className="px-5 py-2.5 rounded-[2px] border border-[#262C33] bg-[#111418] hover:border-[#00FF87] text-[#F4F6F8] font-[var(--font-display)] text-base font-bold uppercase tracking-wider"
             >
               View Season Record
             </button>
@@ -1123,12 +1123,12 @@ export const MatchdaySimulator = ({
   if (!isMatchDayToday || !fixture) {
     return (
       <section className="max-w-[1440px] mx-auto px-4 sm:px-6 py-10">
-        <div className="rounded-xl border border-white/10 bg-[#0F172A] p-8 text-center max-w-xl mx-auto space-y-4">
-          <CalendarDays className="w-10 h-10 text-cyan-300 mx-auto" />
-          <h1 className="font-[var(--font-display)] text-3xl font-bold text-white">
+        <div className="border border-[#262C33] bg-[#161A1E] p-8 text-center max-w-xl mx-auto space-y-4">
+          <CalendarDays className="w-10 h-10 text-[#00FF87] mx-auto" />
+          <h1 className="font-[var(--font-display)] text-4xl font-black uppercase tracking-tight text-[#F4F6F8]">
             {fixture ? `Next Fixture: ${fixture.roundLabel}` : 'Season Fixtures Complete'}
           </h1>
-          <p className="text-sm text-slate-300">
+          <p className="text-sm text-[#7A8591]">
             {fixture
               ? `Today is ${formatDisplayDate(currentDate)}. Your next match is ${
                   fixture.isHome ? 'vs' : '@'
@@ -1141,7 +1141,7 @@ export const MatchdaySimulator = ({
               <button
                 type="button"
                 onClick={onAdvanceToNextMatch}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#004D98] hover:bg-[#005BB5] text-white text-sm font-semibold"
+                className="chamfer-sm inline-flex items-center gap-2 px-5 py-2.5 bg-[#00FF87] hover:bg-[#F4F6F8] text-[#0A0C0E] font-[var(--font-display)] text-base font-extrabold uppercase tracking-wider transition-colors duration-150"
               >
                 <FastForward className="w-4 h-4" />
                 Advance to Matchday ({formatDisplayDate(fixture.date)})
@@ -1150,7 +1150,7 @@ export const MatchdaySimulator = ({
             <button
               type="button"
               onClick={onGoToBracket}
-              className="px-5 py-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-sm font-semibold"
+              className="px-5 py-2.5 rounded-[2px] border border-[#262C33] bg-[#111418] hover:border-[#00FF87] text-[#F4F6F8] font-[var(--font-display)] text-base font-bold uppercase tracking-wider transition-colors duration-150"
             >
               Open Season Calendar
             </button>
@@ -1194,6 +1194,11 @@ export const MatchdaySimulator = ({
   const barcaPenScore = barcaPenDots.filter((r) => r.scored).length;
   const oppPenScore = oppPenDots.filter((r) => r.scored).length;
 
+  const isLivePlayback =
+    !paused &&
+    !activeHighlight &&
+    (phase === 'FIRST_HALF' || phase === 'SECOND_HALF' || phase === 'EXTRA_TIME');
+
   const compTitle =
     fixture.competition === 'LA_LIGA'
       ? `La Liga · ${fixture.roundLabel}`
@@ -1204,24 +1209,34 @@ export const MatchdaySimulator = ({
       : `UEFA Champions League · ${fixture.roundLabel}`;
 
   return (
-    <section className="max-w-[1440px] mx-auto px-4 sm:px-6 py-6 space-y-5">
-      {/* Stadium Broadcast Header + Live Scoreboard */}
-      <div className="relative rounded-xl border border-white/10 overflow-hidden bg-[#0A1022]">
+    <section className="max-w-[1440px] mx-auto px-4 sm:px-6 py-5 space-y-5">
+      {/* Broadcast Scorebug Header */}
+      <div className="relative chamfer-md border border-[#262C33] overflow-hidden bg-[#161A1E]">
         {!stadiumImgError && (
           <img
             src="/src/assets/images/camp_nou_ucl_night_1796905497112.jpg"
             alt="Matchday Night Stadium"
             referrerPolicy="no-referrer"
             onError={() => setStadiumImgError(true)}
-            className="absolute inset-0 w-full h-full object-cover opacity-35"
+            className="absolute inset-0 w-full h-full object-cover opacity-20 grayscale"
           />
         )}
-        <div className="relative z-10 bg-gradient-to-r from-[#070B19]/95 via-[#070B19]/80 to-[#070B19]/95 p-5 sm:p-6">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="text-xs font-semibold tracking-wider text-cyan-300 uppercase">
-              {compTitle} · {formatDisplayDate(fixture.date)}
+        <div className="relative z-10 bg-gradient-to-r from-[#0A0C0E]/95 via-[#111418]/90 to-[#0A0C0E]/95 p-5 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#262C33] pb-3">
+            <div className="flex items-center gap-3">
+              {isLivePlayback && (
+                <span className="skew-badge bg-[#00FF87] px-2 py-0.5 text-[10px] font-[var(--font-mono)] font-bold uppercase text-[#0A0C0E]">
+                  <span className="skew-badge-inner">
+                    <span className="w-1.5 h-1.5 bg-[#0A0C0E] animate-pulse" aria-hidden="true" />
+                    LIVE
+                  </span>
+                </span>
+              )}
+              <span className="text-[11px] font-[var(--font-mono)] font-bold tracking-[0.15em] text-[#F4F6F8] uppercase">
+                {compTitle} · {formatDisplayDate(fixture.date)}
+              </span>
             </div>
-            <div className="text-xs text-slate-300 font-[var(--font-mono)] tabular-nums">
+            <div className="text-[11px] text-[#7A8591] font-[var(--font-mono)] tabular-nums uppercase">
               {isUclKnockout && !isFinal
                 ? `Aggregate: BAR ${aggBarca} – ${aggOpp} ${opponent.shortCode}`
                 : isDomesticCup || isFinal
@@ -1230,28 +1245,28 @@ export const MatchdaySimulator = ({
             </div>
           </div>
 
-          <div className="mt-4 grid grid-cols-3 items-center gap-4">
+          <div className="mt-5 grid grid-cols-3 items-center gap-4">
             {/* FC Barcelona */}
             <div className="flex items-center gap-3">
               <BarcaCrest className="w-10 h-10 sm:w-12 sm:h-12 shrink-0" />
               <div>
-                <h1 className="font-[var(--font-display)] text-xl sm:text-3xl font-extrabold text-white leading-none">
+                <h1 className="font-[var(--font-display)] text-2xl sm:text-4xl font-black uppercase tracking-tight text-[#F4F6F8] leading-none">
                   FC Barcelona
                 </h1>
-                <p className="text-xs text-slate-300 mt-1 font-[var(--font-mono)] tabular-nums">
+                <p className="text-[11px] text-[#7A8591] mt-1 font-[var(--font-mono)] tabular-nums">
                   OVR {currentLineupOvr} · Chem {metrics.totalChemistry}/33 · IQ +{metrics.fcIqBonusTotal}
                 </p>
               </div>
             </div>
 
-            {/* Score & Clock */}
+            {/* Scorebug & Clock */}
             <div className="flex flex-col items-center text-center">
-              <div className="flex items-center gap-3 sm:gap-5 font-[var(--font-display)] text-4xl sm:text-5xl font-extrabold tabular-nums text-white leading-none">
+              <div className="flex items-center gap-3 sm:gap-5 font-[var(--font-display)] text-5xl sm:text-6xl font-black tabular-nums text-[#F4F6F8] leading-none">
                 <span>{barcaGoals}</span>
-                <span className="text-slate-500 text-2xl">–</span>
+                <span className="text-[#7A8591] text-2xl">–</span>
                 <span>{oppGoals}</span>
               </div>
-              <div className="mt-2 font-[var(--font-mono)] text-xs sm:text-sm tabular-nums text-cyan-300 font-semibold">
+              <div className="mt-2 font-[var(--font-mono)] text-xs sm:text-sm tabular-nums text-[#00FF87] font-bold uppercase tracking-wider">
                 {activeHighlight
                   ? `KEY MOMENT · ${minute}'`
                   : phase === 'PRE_MATCH'
@@ -1269,15 +1284,15 @@ export const MatchdaySimulator = ({
             {/* Opponent */}
             <div className="flex items-center justify-end gap-3 text-right">
               <div>
-                <h2 className="font-[var(--font-display)] text-xl sm:text-3xl font-extrabold text-white leading-none">
+                <h2 className="font-[var(--font-display)] text-2xl sm:text-4xl font-black uppercase tracking-tight text-[#F4F6F8] leading-none">
                   {opponent.name}
                 </h2>
-                <p className="text-xs text-slate-300 mt-1 font-[var(--font-mono)] tabular-nums">
+                <p className="text-[11px] text-[#7A8591] mt-1 font-[var(--font-mono)] tabular-nums">
                   OVR {opponent.ovr} · {opponent.shortCode}
                 </p>
               </div>
               <div
-                className="w-10 h-10 sm:w-12 sm:h-12 rounded-full border-2 border-white/25 flex items-center justify-center font-[var(--font-display)] font-bold text-sm text-white shrink-0"
+                className="w-10 h-10 sm:w-12 sm:h-12 rounded-[2px] border border-[#262C33] flex items-center justify-center font-[var(--font-display)] font-black text-sm text-white shrink-0"
                 style={{ backgroundColor: opponent.primaryColor }}
               >
                 {opponent.shortCode}
@@ -1286,14 +1301,14 @@ export const MatchdaySimulator = ({
           </div>
 
           {/* Match Controls Strip */}
-          <div className="mt-5 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+          <div className="mt-5 pt-4 border-t border-[#262C33] flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2.5">
               {phase === 'PRE_MATCH' && (
                 <>
                   <button
                     type="button"
                     onClick={handleKickOff}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#004D98] hover:bg-[#005BB5] text-white text-sm font-semibold"
+                    className="chamfer-sm inline-flex items-center gap-2 px-5 py-2.5 bg-[#00FF87] hover:bg-[#F4F6F8] text-[#0A0C0E] font-[var(--font-display)] text-base font-extrabold uppercase tracking-wider transition-colors duration-150"
                   >
                     <Play className="w-4 h-4 fill-current" />
                     Kick Off (Live + Key Moments)
@@ -1301,9 +1316,9 @@ export const MatchdaySimulator = ({
                   <button
                     type="button"
                     onClick={handleQuickSim}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-sm font-semibold"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-[2px] border border-[#262C33] bg-[#161A1E] hover:border-[#00FF87] text-[#F4F6F8] font-[var(--font-display)] text-base font-bold uppercase tracking-wider transition-colors duration-150"
                   >
-                    <FastForward className="w-4 h-4" />
+                    <FastForward className="w-4 h-4 text-[#00FF87]" />
                     Quick Sim Match
                   </button>
                 </>
@@ -1313,7 +1328,7 @@ export const MatchdaySimulator = ({
                 <button
                   type="button"
                   onClick={handleResumeSecondHalf}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#004D98] hover:bg-[#005BB5] text-white text-sm font-semibold"
+                  className="chamfer-sm inline-flex items-center gap-2 px-5 py-2.5 bg-[#00FF87] hover:bg-[#F4F6F8] text-[#0A0C0E] font-[var(--font-display)] text-base font-extrabold uppercase tracking-wider transition-colors duration-150"
                 >
                   <Play className="w-4 h-4 fill-current" />
                   Start Second Half
@@ -1326,22 +1341,22 @@ export const MatchdaySimulator = ({
                     type="button"
                     disabled={activeHighlight !== null}
                     onClick={() => setPaused((p) => !p)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-45 text-white text-xs font-semibold"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[2px] border border-[#262C33] bg-[#161A1E] hover:border-[#00FF87] disabled:opacity-45 text-[#F4F6F8] font-[var(--font-mono)] text-xs font-bold uppercase transition-colors duration-150"
                   >
                     {paused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
                     {paused ? 'Resume' : 'Pause'}
                   </button>
 
-                  <div className="flex items-center gap-1 bg-[#0F172A] p-1 rounded-lg border border-white/10">
+                  <div className="flex items-center bg-[#111418] border border-[#262C33]">
                     {[1, 2, 4].map((spd) => (
                       <button
                         key={spd}
                         type="button"
                         onClick={() => setSpeed(spd)}
-                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs font-[var(--font-mono)] font-semibold ${
+                        className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-[var(--font-mono)] font-bold transition-colors duration-150 ${
                           speed === spd
-                            ? 'bg-cyan-400/20 text-cyan-300'
-                            : 'text-slate-400 hover:text-white'
+                            ? 'bg-[#00FF87] text-[#0A0C0E]'
+                            : 'text-[#7A8591] hover:text-[#F4F6F8]'
                         }`}
                       >
                         <FastForward className="w-3 h-3" />
@@ -1356,7 +1371,7 @@ export const MatchdaySimulator = ({
                 <button
                   type="button"
                   onClick={handleContinueAfterMatch}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#A50044] hover:bg-[#C20050] text-white text-sm font-semibold"
+                  className="chamfer-sm inline-flex items-center gap-2 px-5 py-2.5 bg-[#00FF87] hover:bg-[#F4F6F8] text-[#0A0C0E] font-[var(--font-display)] text-base font-extrabold uppercase tracking-wider transition-colors duration-150"
                 >
                   {isPlayerCareer
                     ? 'Save Matchday & Return to My Pro'
@@ -1365,10 +1380,16 @@ export const MatchdaySimulator = ({
               )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-4 text-xs font-[var(--font-mono)] tabular-nums text-slate-300">
-              <span>Possession: {possession}% – {100 - possession}%</span>
-              <span>Shots: {barcaShots} – {oppShots}</span>
-              <span>xG: {barcaXg.toFixed(2)} – {oppXg.toFixed(2)}</span>
+            <div className="flex flex-wrap items-center gap-4 text-xs font-[var(--font-mono)] tabular-nums text-[#7A8591]">
+              <span>
+                Possession <strong className="text-[#F4F6F8]">{possession}% – {100 - possession}%</strong>
+              </span>
+              <span>
+                Shots <strong className="text-[#F4F6F8]">{barcaShots} – {oppShots}</strong>
+              </span>
+              <span>
+                xG <strong className="text-[#00FF87]">{barcaXg.toFixed(2)} – {oppXg.toFixed(2)}</strong>
+              </span>
             </div>
           </div>
         </div>
@@ -1377,30 +1398,36 @@ export const MatchdaySimulator = ({
       {/* INTERACTIVE KEY HIGHLIGHT DECISION CARD */}
       {activeHighlight && (
         <div
-          className={`rounded-xl border p-5 shadow-2xl ${
-            activeHighlight.side === 'attack'
-              ? 'border-cyan-400/70 bg-gradient-to-r from-[#004D98]/35 via-[#0B1426] to-[#0B1426]'
-              : 'border-amber-400/70 bg-gradient-to-r from-amber-950/50 via-[#0B1426] to-[#0B1426]'
+          className={`chamfer-md border p-5 bg-[#161A1E] ${
+            activeHighlight.side === 'attack' ? 'border-[#00FF87]' : 'border-amber-400'
           }`}
         >
           <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <span className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider uppercase text-cyan-300">
-              {activeHighlight.side === 'attack' ? (
-                <Zap className="w-4 h-4 text-cyan-300" />
-              ) : (
-                <ShieldAlert className="w-4 h-4 text-amber-300" />
-              )}
-              Interactive Key Moment · {activeHighlight.minute}&apos;
+            <span
+              className={`skew-badge px-2 py-0.5 text-[10px] font-[var(--font-mono)] font-bold uppercase ${
+                activeHighlight.side === 'attack'
+                  ? 'bg-[#00FF87] text-[#0A0C0E]'
+                  : 'bg-amber-400 text-[#0A0C0E]'
+              }`}
+            >
+              <span className="skew-badge-inner">
+                {activeHighlight.side === 'attack' ? (
+                  <Zap className="w-3.5 h-3.5" />
+                ) : (
+                  <ShieldAlert className="w-3.5 h-3.5" />
+                )}
+                Interactive Key Moment · {activeHighlight.minute}&apos;
+              </span>
             </span>
-            <span className="text-xs font-[var(--font-mono)] text-slate-300">
+            <span className="text-xs font-[var(--font-mono)] text-[#7A8591]">
               {activeHighlight.actor.name} · Sharpness {progression[activeHighlight.actor.id]?.sharpness ?? 75}
             </span>
           </div>
 
-          <h2 className="font-[var(--font-display)] text-2xl font-bold text-white">
+          <h2 className="font-[var(--font-display)] text-2xl sm:text-3xl font-extrabold uppercase tracking-tight text-[#F4F6F8]">
             {activeHighlight.title}
           </h2>
-          <p className="text-sm text-slate-200 mt-1 mb-4">{activeHighlight.description}</p>
+          <p className="text-sm text-[#7A8591] mt-1 mb-4">{activeHighlight.description}</p>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             {activeHighlight.choices.map((choice) => (
@@ -1408,15 +1435,15 @@ export const MatchdaySimulator = ({
                 key={choice.id}
                 type="button"
                 onClick={() => handleResolveHighlight(choice)}
-                className="text-left p-3.5 rounded-lg border border-white/15 bg-[#0A1022] hover:border-cyan-400 hover:bg-[#004D98]/30 transition-colors"
+                className="broadcast-rail-hover text-left p-3.5 rounded-[2px] border border-[#262C33] bg-[#111418] hover:border-[#00FF87] hover:bg-[#1C2127]"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-semibold text-white">{choice.label}</span>
-                  <span className="font-[var(--font-mono)] tabular-nums text-xs font-bold text-emerald-400 shrink-0">
+                  <span className="text-sm font-bold text-[#F4F6F8]">{choice.label}</span>
+                  <span className="font-[var(--font-mono)] tabular-nums text-xs font-bold text-[#00FF87] shrink-0">
                     {choice.successChance}%
                   </span>
                 </div>
-                <p className="text-xs font-[var(--font-mono)] text-slate-400 mt-1">
+                <p className="text-xs font-[var(--font-mono)] text-[#7A8591] mt-1">
                   {choice.sublabel}
                 </p>
               </button>
@@ -1427,49 +1454,49 @@ export const MatchdaySimulator = ({
 
       {/* INTERACTIVE PENALTY SHOOTOUT */}
       {phase === 'PENALTIES' && (
-        <div className="rounded-xl border border-[#D4AF37]/60 bg-[#0A1022] p-6">
+        <div className="border border-[#00FF87] bg-[#161A1E] p-6">
           <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
             <div>
-              <h2 className="font-[var(--font-display)] text-2xl font-bold text-[#FDE68A]">
+              <h2 className="font-[var(--font-display)] text-3xl font-black uppercase text-[#00FF87]">
                 Penalty Shootout
               </h2>
-              <p className="text-sm text-slate-300 mt-0.5">{penLastOutcome}</p>
+              <p className="text-sm text-[#F4F6F8] mt-0.5">{penLastOutcome}</p>
             </div>
-            <div className="font-[var(--font-display)] text-3xl font-extrabold tabular-nums text-white">
+            <div className="font-[var(--font-display)] text-4xl font-black tabular-nums text-[#F4F6F8]">
               BAR {barcaPenScore} – {oppPenScore} {opponent.shortCode}
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6 p-4 rounded-lg bg-[#0F172A] border border-white/10">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6 p-4 bg-[#111418] border border-[#262C33]">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-sm font-semibold text-white">FC Barcelona</span>
+              <span className="text-sm font-bold text-[#F4F6F8]">FC Barcelona</span>
               <div className="flex items-center gap-1.5">
                 {Array.from({ length: Math.max(5, barcaPenDots.length) }).map((_, i) => {
                   const rec = barcaPenDots[i];
                   if (!rec) {
-                    return <span key={i} className="w-5 h-5 rounded-full border border-white/20" />;
+                    return <span key={i} className="w-5 h-5 rounded-[2px] border border-[#262C33]" />;
                   }
                   return rec.scored ? (
-                    <CheckCircle2 key={i} className="w-5 h-5 text-emerald-400" />
+                    <CheckCircle2 key={i} className="w-5 h-5 text-[#00FF87]" />
                   ) : (
-                    <XCircle key={i} className="w-5 h-5 text-rose-400" />
+                    <XCircle key={i} className="w-5 h-5 text-rose-500" />
                   );
                 })}
               </div>
             </div>
 
             <div className="flex items-center justify-between gap-2">
-              <span className="text-sm font-semibold text-white">{opponent.name}</span>
+              <span className="text-sm font-bold text-[#F4F6F8]">{opponent.name}</span>
               <div className="flex items-center gap-1.5">
                 {Array.from({ length: Math.max(5, oppPenDots.length) }).map((_, i) => {
                   const rec = oppPenDots[i];
                   if (!rec) {
-                    return <span key={i} className="w-5 h-5 rounded-full border border-white/20" />;
+                    return <span key={i} className="w-5 h-5 rounded-[2px] border border-[#262C33]" />;
                   }
                   return rec.scored ? (
-                    <CheckCircle2 key={i} className="w-5 h-5 text-emerald-400" />
+                    <CheckCircle2 key={i} className="w-5 h-5 text-[#00FF87]" />
                   ) : (
-                    <XCircle key={i} className="w-5 h-5 text-rose-400" />
+                    <XCircle key={i} className="w-5 h-5 text-rose-500" />
                   );
                 })}
               </div>
@@ -1478,7 +1505,7 @@ export const MatchdaySimulator = ({
 
           {!penFinishedWinner ? (
             <div className="text-center space-y-4">
-              <p className="text-sm font-semibold text-cyan-300">
+              <p className="text-sm font-[var(--font-mono)] font-bold uppercase text-[#00FF87]">
                 {penTurn === 'barca'
                   ? `Round ${penRound} · Barcelona Attack: Pick Shot Direction`
                   : `Round ${penRound} · Defending in Goal (${lineup[0]?.shortName}): Pick Dive Direction`}
@@ -1490,7 +1517,7 @@ export const MatchdaySimulator = ({
                     key={dir.id}
                     type="button"
                     onClick={() => handlePenaltyChoice(dir.id)}
-                    className="min-w-[110px] py-3 px-5 rounded-lg bg-[#004D98] hover:bg-[#005BB5] border border-cyan-400/40 text-white font-semibold text-sm transition-colors"
+                    className="chamfer-sm min-w-[120px] py-3 px-5 bg-[#F4F6F8] hover:bg-[#00FF87] text-[#0A0C0E] font-[var(--font-display)] font-extrabold uppercase tracking-wider text-base transition-colors duration-150"
                   >
                     {penTurn === 'barca' ? `Shoot ${dir.label}` : `Dive ${dir.label}`}
                   </button>
@@ -1499,7 +1526,7 @@ export const MatchdaySimulator = ({
             </div>
           ) : (
             <div className="text-center space-y-4">
-              <p className="font-[var(--font-display)] text-2xl font-bold text-white">
+              <p className="font-[var(--font-display)] text-2xl font-extrabold uppercase text-[#F4F6F8]">
                 {penFinishedWinner === 'barca'
                   ? 'FC Barcelona win the shootout!'
                   : `${opponent.name} win on penalties.`}
@@ -1507,7 +1534,7 @@ export const MatchdaySimulator = ({
               <button
                 type="button"
                 onClick={handleContinueAfterMatch}
-                className="px-6 py-3 rounded-lg bg-[#A50044] hover:bg-[#C20050] text-white font-semibold text-sm"
+                className="chamfer-sm px-6 py-3 bg-[#00FF87] hover:bg-[#F4F6F8] text-[#0A0C0E] font-[var(--font-display)] font-extrabold uppercase tracking-wider text-base transition-colors duration-150"
               >
                 Continue to Press Conference
               </button>
@@ -1517,13 +1544,13 @@ export const MatchdaySimulator = ({
       )}
 
       {/* Main Split: Left 2D Radar Pitch + Commentary | Right Dugout Shouts & Substitutions */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <div className="lg:col-span-7 space-y-4">
-          <div className="rounded-xl border border-white/10 bg-[#0B1426] p-4">
-            <div className="flex items-center justify-between text-xs text-slate-400 mb-2.5">
-              <span>2D Tactical Radar · Barcelona attacking Right →</span>
-              <span className="font-[var(--font-mono)] text-cyan-300">
-                Active Zone:{' '}
+          <div className="telemetry-frame border border-[#262C33] bg-[#161A1E] p-4">
+            <div className="flex items-center justify-between text-[11px] font-[var(--font-mono)] uppercase tracking-wider text-[#7A8591] mb-2.5">
+              <span>2D Tactical Radar · Barcelona Attacking Right →</span>
+              <span className="text-[#00FF87] font-bold">
+                Zone:{' '}
                 {ballZone === 'att'
                   ? 'Final Third'
                   : ballZone === 'def'
@@ -1532,13 +1559,13 @@ export const MatchdaySimulator = ({
               </span>
             </div>
 
-            <div className="relative w-full aspect-[16/9] rounded-lg overflow-hidden bg-[linear-gradient(90deg,#0A2438_0%,#0B2E43_50%,#0A2438_100%)] border border-white/15">
+            <div className="relative w-full aspect-[16/9] overflow-hidden bg-[#0B120D] bg-[linear-gradient(to_right,rgba(0,255,135,0.035)_50%,transparent_50%)] bg-[length:48px_100%] border border-[#262C33]">
               <svg viewBox="0 0 100 60" className="w-full h-full" aria-label="2D Tactical Pitch Radar">
-                <rect x="2" y="2" width="96" height="56" fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth="0.4" />
-                <line x1="50" y1="2" x2="50" y2="58" stroke="rgba(255,255,255,0.22)" strokeWidth="0.4" />
-                <circle cx="50" cy="30" r="8" fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth="0.4" />
-                <rect x="2" y="14" width="13" height="32" fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth="0.4" />
-                <rect x="85" y="14" width="13" height="32" fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth="0.4" />
+                <rect x="2" y="2" width="96" height="56" fill="none" stroke="rgba(244,246,248,0.22)" strokeWidth="0.4" />
+                <line x1="50" y1="2" x2="50" y2="58" stroke="rgba(244,246,248,0.22)" strokeWidth="0.4" />
+                <circle cx="50" cy="30" r="8" fill="none" stroke="rgba(244,246,248,0.22)" strokeWidth="0.4" />
+                <rect x="2" y="14" width="13" height="32" fill="none" stroke="rgba(244,246,248,0.22)" strokeWidth="0.4" />
+                <rect x="85" y="14" width="13" height="32" fill="none" stroke="rgba(244,246,248,0.22)" strokeWidth="0.4" />
 
                 {barcaDots.map((dot, idx) => (
                   <circle
@@ -1546,8 +1573,8 @@ export const MatchdaySimulator = ({
                     cx={dot.x}
                     cy={dot.y * 0.6}
                     r="1.9"
-                    fill={idx === 0 ? '#FACC15' : '#004D98'}
-                    stroke="#FFFFFF"
+                    fill={idx === 0 ? '#F59E0B' : '#00FF87'}
+                    stroke="#0A0C0E"
                     strokeWidth="0.45"
                     className="transition-all duration-300"
                   />
@@ -1559,8 +1586,8 @@ export const MatchdaySimulator = ({
                     cx={dot.x}
                     cy={dot.y * 0.6}
                     r="1.9"
-                    fill={idx === 0 ? '#94A3B8' : opponent.primaryColor}
-                    stroke="#F8FAFC"
+                    fill={idx === 0 ? '#7A8591' : opponent.primaryColor}
+                    stroke="#F4F6F8"
                     strokeWidth="0.45"
                     className="transition-all duration-300"
                   />
@@ -1569,23 +1596,23 @@ export const MatchdaySimulator = ({
                 <circle
                   cx={ballPos.x}
                   cy={ballPos.y * 0.6}
-                  r="1.6"
-                  fill="#22D3EE"
-                  stroke="#FFFFFF"
-                  strokeWidth="0.5"
+                  r="1.7"
+                  fill="#F4F6F8"
+                  stroke="#00FF87"
+                  strokeWidth="0.6"
                   className="transition-all duration-200"
                 />
               </svg>
             </div>
           </div>
 
-          <div className="rounded-xl border border-white/10 bg-[#0F172A] p-4">
-            <h2 className="font-[var(--font-display)] text-lg font-bold text-white mb-3">
+          <div className="border border-[#262C33] bg-[#161A1E] p-4">
+            <h2 className="font-[var(--font-display)] text-xl font-extrabold uppercase tracking-tight text-[#F4F6F8] mb-3 border-b border-[#262C33] pb-2">
               Live Match Commentary
             </h2>
             <div className="max-h-64 overflow-y-auto space-y-2 pr-1">
               {commentary.length === 0 ? (
-                <p className="text-sm text-slate-400 py-4 text-center">
+                <p className="text-sm text-[#7A8591] py-4 text-center">
                   Press Kick Off for live Key Highlights, or Quick Sim Match to advance instantly.
                 </p>
               ) : (
@@ -1593,20 +1620,20 @@ export const MatchdaySimulator = ({
                   const badgeColor =
                     item.type === 'goal'
                       ? item.team === 'barca'
-                        ? 'text-[#FDE68A] font-semibold'
-                        : 'text-rose-300 font-semibold'
+                        ? 'text-[#00FF87] font-bold'
+                        : 'text-rose-500 font-bold'
                       : item.type === 'save' || item.type === 'highlight'
-                      ? 'text-cyan-300'
+                      ? 'text-[#F4F6F8] font-medium'
                       : item.type === 'sub' || item.type === 'shout'
-                      ? 'text-emerald-300'
-                      : 'text-slate-300';
+                      ? 'text-amber-400'
+                      : 'text-[#7A8591]';
 
                   return (
                     <div
                       key={item.id}
-                      className="flex items-start gap-3 py-1.5 border-b border-white/5 text-xs sm:text-sm"
+                      className="flex items-start gap-3 py-1.5 border-b border-[#262C33] text-xs sm:text-sm"
                     >
-                      <span className="font-[var(--font-mono)] tabular-nums text-slate-400 w-10 shrink-0">
+                      <span className="font-[var(--font-mono)] tabular-nums text-[#7A8591] w-10 shrink-0">
                         {item.minute}&apos;{item.isExtraTime ? '+' : ''}
                       </span>
                       <p className={badgeColor}>{item.text}</p>
@@ -1620,13 +1647,13 @@ export const MatchdaySimulator = ({
 
         <div className="lg:col-span-5 space-y-4">
           {isPlayerCareer && proPlayer ? (
-            <div className="rounded-xl border border-cyan-400/35 bg-[#0F172A] p-4 space-y-3">
+            <div className="border border-[#00FF87]/60 bg-[#161A1E] p-4 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <h2 className="font-[var(--font-display)] text-lg font-bold text-white">
+                  <h2 className="font-[var(--font-display)] text-xl font-extrabold uppercase tracking-tight text-[#F4F6F8]">
                     My Pro Match Tracker · {proPlayer.shortName}
                   </h2>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-[#7A8591]">
                     {proOnPitch
                       ? 'On the Pitch · Highlights focus on your Pro'
                       : proMatchSelection === 'BENCH_SUB'
@@ -1635,40 +1662,40 @@ export const MatchdaySimulator = ({
                   </p>
                 </div>
                 <div className="text-right shrink-0">
-                  <span className="font-[var(--font-display)] text-3xl font-extrabold text-[#FDE68A] tabular-nums leading-none">
+                  <span className="font-[var(--font-display)] text-3xl font-black text-[#00FF87] tabular-nums leading-none">
                     {proOnPitch || proMinutes > 0 ? proRating.toFixed(1) : '—'}
                   </span>
-                  <p className="text-[10px] font-[var(--font-mono)] text-slate-400">RATING</p>
+                  <p className="text-[10px] font-[var(--font-mono)] uppercase text-[#7A8591]">RATING</p>
                 </div>
               </div>
 
               <div className="grid grid-cols-4 gap-2 text-center font-[var(--font-mono)] tabular-nums text-xs">
-                <div className="rounded-lg bg-[#0A1022] py-2 border border-white/5">
-                  <p className="text-[10px] text-slate-400">MINS</p>
-                  <p className="text-sm font-bold text-white">{proMinutes}&apos;</p>
+                <div className="bg-[#111418] py-2 border border-[#262C33]">
+                  <p className="text-[10px] text-[#7A8591]">MINS</p>
+                  <p className="text-sm font-bold text-[#F4F6F8]">{proMinutes}&apos;</p>
                 </div>
-                <div className="rounded-lg bg-[#0A1022] py-2 border border-white/5">
-                  <p className="text-[10px] text-slate-400">GOALS</p>
-                  <p className="text-sm font-bold text-emerald-400">{proGoals}</p>
+                <div className="bg-[#111418] py-2 border border-[#262C33]">
+                  <p className="text-[10px] text-[#7A8591]">GOALS</p>
+                  <p className="text-sm font-bold text-[#00FF87]">{proGoals}</p>
                 </div>
-                <div className="rounded-lg bg-[#0A1022] py-2 border border-white/5">
-                  <p className="text-[10px] text-slate-400">ASSISTS</p>
-                  <p className="text-sm font-bold text-cyan-300">{proAssists}</p>
+                <div className="bg-[#111418] py-2 border border-[#262C33]">
+                  <p className="text-[10px] text-[#7A8591]">ASSISTS</p>
+                  <p className="text-sm font-bold text-[#F4F6F8]">{proAssists}</p>
                 </div>
-                <div className="rounded-lg bg-[#0A1022] py-2 border border-white/5">
-                  <p className="text-[10px] text-slate-400">STOPS</p>
-                  <p className="text-sm font-bold text-[#F3D26A]">{proSaves}</p>
+                <div className="bg-[#111418] py-2 border border-[#262C33]">
+                  <p className="text-[10px] text-[#7A8591]">STOPS</p>
+                  <p className="text-sm font-bold text-[#F4F6F8]">{proSaves}</p>
                 </div>
               </div>
             </div>
           ) : (
-            <div className="rounded-xl border border-white/10 bg-[#0F172A] p-4">
+            <div className="border border-[#262C33] bg-[#161A1E] p-4">
               <div className="flex items-center justify-between gap-2 mb-3">
-                <h2 className="font-[var(--font-display)] text-lg font-bold text-white inline-flex items-center gap-2">
-                  <Megaphone className="w-4 h-4 text-cyan-300" />
+                <h2 className="font-[var(--font-display)] text-xl font-extrabold uppercase tracking-tight text-[#F4F6F8] inline-flex items-center gap-2">
+                  <Megaphone className="w-4 h-4 text-[#00FF87]" />
                   Touchline Shouts
                 </h2>
-                <span className="text-xs font-[var(--font-mono)] tabular-nums text-slate-400">
+                <span className="text-[11px] font-[var(--font-mono)] uppercase tabular-nums text-[#7A8591]">
                   {activeShout
                     ? `Active (${shoutDurationLeft}m)`
                     : shoutCooldown > 0
@@ -1691,16 +1718,18 @@ export const MatchdaySimulator = ({
                       type="button"
                       disabled={disabled}
                       onClick={() => handleTriggerShout(s.id)}
-                      className={`p-2.5 rounded-lg border text-left transition-colors ${
+                      className={`p-2.5 rounded-[2px] border text-left transition-colors duration-150 ${
                         isActive
-                          ? 'bg-[#004D98]/40 border-cyan-400 text-white'
+                          ? 'bg-[#00FF87] border-[#00FF87] text-[#0A0C0E]'
                           : disabled
-                          ? 'bg-[#0A1022]/60 border-white/5 text-slate-500 cursor-not-allowed'
-                          : 'bg-[#0A1022] border-white/10 hover:border-cyan-400/50 text-white'
+                          ? 'bg-[#111418] border-[#262C33] text-[#7A8591]/50 cursor-not-allowed'
+                          : 'bg-[#111418] border-[#262C33] hover:border-[#00FF87] text-[#F4F6F8]'
                       }`}
                     >
-                      <p className="text-xs font-semibold">{s.label}</p>
-                      <p className="text-[11px] text-slate-400 mt-0.5 leading-tight">{s.detail}</p>
+                      <p className="text-xs font-bold uppercase tracking-wider">{s.label}</p>
+                      <p className={`text-[10px] font-[var(--font-mono)] mt-0.5 leading-tight ${isActive ? 'text-[#0A0C0E]' : 'text-[#7A8591]'}`}>
+                        {s.detail}
+                      </p>
                     </button>
                   );
                 })}
@@ -1708,27 +1737,27 @@ export const MatchdaySimulator = ({
             </div>
           )}
 
-          <div className="rounded-xl border border-white/10 bg-[#0F172A] p-4">
+          <div className="border border-[#262C33] bg-[#161A1E] p-4">
             <div className="flex items-center justify-between gap-2 mb-3">
-              <h2 className="font-[var(--font-display)] text-lg font-bold text-white inline-flex items-center gap-2">
-                <ArrowLeftRight className="w-4 h-4 text-emerald-400" />
-                Pitch Stamina & Substitutions
+              <h2 className="font-[var(--font-display)] text-xl font-extrabold uppercase tracking-tight text-[#F4F6F8] inline-flex items-center gap-2">
+                <ArrowLeftRight className="w-4 h-4 text-[#00FF87]" />
+                Pitch Stamina &amp; Substitutions
               </h2>
-              <span className="font-[var(--font-mono)] text-xs tabular-nums text-slate-300">
-                Subs: {subsUsed}/{maxSubsAllowed}
+              <span className="font-[var(--font-mono)] text-xs tabular-nums text-[#7A8591]">
+                Subs: <strong className="text-[#F4F6F8]">{subsUsed}/{maxSubsAllowed}</strong>
               </span>
             </div>
 
             {selectedPitchSubIdx !== null && (
-              <div className="mb-3 p-3 rounded-lg bg-[#004D98]/25 border border-cyan-400/40">
+              <div className="mb-3 p-3 bg-[#111418] border border-[#00FF87]">
                 <div className="flex items-center justify-between gap-2 mb-2">
-                  <span className="text-xs font-semibold text-white">
+                  <span className="text-xs font-bold text-[#F4F6F8]">
                     Replace {lineup[selectedPitchSubIdx]?.shortName} with:
                   </span>
                   <button
                     type="button"
                     onClick={() => setSelectedPitchSubIdx(null)}
-                    className="text-xs text-slate-300 hover:text-white"
+                    className="text-xs font-[var(--font-mono)] uppercase text-[#7A8591] hover:text-[#F4F6F8]"
                   >
                     Cancel
                   </button>
@@ -1742,15 +1771,15 @@ export const MatchdaySimulator = ({
                         key={sub.id}
                         type="button"
                         onClick={() => handleMakeSubstitution(sub)}
-                        className="w-full flex items-center justify-between px-2.5 py-1.5 rounded bg-[#0A1022] hover:bg-white/10 text-xs text-white"
+                        className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-[2px] border border-[#262C33] bg-[#161A1E] hover:border-[#00FF87] text-xs text-[#F4F6F8]"
                       >
                         <span>
-                          <strong className="font-[var(--font-mono)] text-cyan-300 mr-2">
+                          <strong className="font-[var(--font-mono)] text-[#00FF87] mr-2">
                             {subOvr}
                           </strong>
                           {sub.shortName} ({sub.position}) · FIT {subFit}%
                         </span>
-                        <span className="text-emerald-300 font-semibold">Sub On</span>
+                        <span className="text-[#00FF87] font-[var(--font-mono)] uppercase font-bold">Sub On</span>
                       </button>
                     );
                   })}
@@ -1758,11 +1787,11 @@ export const MatchdaySimulator = ({
               </div>
             )}
 
-            <div className="max-h-72 overflow-y-auto divide-y divide-white/5 pr-1">
+            <div className="max-h-72 overflow-y-auto divide-y divide-[#262C33] pr-1">
               {lineup.map((player, idx) => {
                 const stam = Math.round(staminaMap[player.id] ?? 95);
                 const stamBarColor =
-                  stam >= 70 ? 'bg-emerald-400' : stam >= 45 ? 'bg-amber-400' : 'bg-rose-500';
+                  stam >= 70 ? 'bg-[#00FF87]' : stam >= 45 ? 'bg-amber-400' : 'bg-rose-500';
                 const canSub =
                   !isPlayerCareer &&
                   subsUsed < maxSubsAllowed &&
@@ -1774,27 +1803,27 @@ export const MatchdaySimulator = ({
                   <div
                     key={player.id}
                     className={`py-2 flex items-center justify-between gap-3 ${
-                      isProLineupRow ? 'bg-[#004D98]/20 px-2 rounded' : ''
+                      isProLineupRow ? 'bg-[#1C2127] px-2' : ''
                     }`}
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between text-xs mb-1">
-                        <span className="font-semibold text-white truncate">
-                          <span className="font-[var(--font-mono)] text-slate-400 mr-1.5">
+                        <span className="font-semibold text-[#F4F6F8] truncate">
+                          <span className="font-[var(--font-mono)] text-[#7A8591] mr-1.5">
                             {player.position}
                           </span>
                           {player.shortName}
                           {isProLineupRow && (
-                            <span className="ml-1.5 text-[10px] font-[var(--font-mono)] text-cyan-300">
+                            <span className="ml-1.5 text-[10px] font-[var(--font-mono)] font-bold text-[#00FF87]">
                               YOU
                             </span>
                           )}
                         </span>
-                        <span className="font-[var(--font-mono)] tabular-nums text-slate-300">
+                        <span className="font-[var(--font-mono)] tabular-nums text-[#7A8591]">
                           {stam}%
                         </span>
                       </div>
-                      <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                      <div className="w-full h-1.5 bg-[#0A0C0E] overflow-hidden">
                         <div
                           className={`h-full ${stamBarColor} transition-all duration-300`}
                           style={{ width: `${stam}%` }}
@@ -1807,12 +1836,12 @@ export const MatchdaySimulator = ({
                         type="button"
                         disabled={!canSub}
                         onClick={() => setSelectedPitchSubIdx(idx)}
-                        className={`px-2.5 py-1.5 rounded text-xs font-semibold whitespace-nowrap shrink-0 ${
+                        className={`px-2.5 py-1.5 rounded-[2px] font-[var(--font-mono)] text-[11px] font-bold uppercase whitespace-nowrap shrink-0 transition-colors duration-150 ${
                           selectedPitchSubIdx === idx
-                            ? 'bg-cyan-400 text-[#070B19]'
+                            ? 'bg-[#00FF87] text-[#0A0C0E]'
                             : canSub
-                            ? 'bg-white/10 hover:bg-white/20 text-white'
-                            : 'bg-white/5 text-slate-600 cursor-not-allowed'
+                            ? 'border border-[#262C33] bg-[#111418] hover:border-[#00FF87] text-[#F4F6F8]'
+                            : 'bg-[#111418] text-[#7A8591]/40 cursor-not-allowed'
                         }`}
                       >
                         Sub
